@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Text, ScrollView, RefreshControl } from "react-native";
 import { colors } from "../styles/colors";
+import OnboardingFlow from "./feature/onboarding/Onboarding";
 
 export default function Index() {
   const [refreshing, setRefreshing] = useState(false);
@@ -16,7 +17,7 @@ export default function Index() {
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
     >
-      <Text>Welcome to Subwatch</Text>
+      <OnboardingFlow/>
     </ScrollView>
   );
 }
