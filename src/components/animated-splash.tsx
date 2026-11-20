@@ -1,3 +1,4 @@
+import { Image } from "expo-image";
 import { useEffect } from "react";
 import { StyleSheet, Text } from "react-native";
 import Animated, {
@@ -13,7 +14,7 @@ type Props = {
   onLayout: () => void;
 };
 
-const SPLASH_DURATION_MS = 1500;
+const SPLASH_DURATION_MS = 5000;
 
 export default function AnimatedSplash({ onFinish, onLayout }: Props) {
   const scale = useSharedValue(0.8);
@@ -35,7 +36,16 @@ export default function AnimatedSplash({ onFinish, onLayout }: Props) {
       style={[StyleSheet.absoluteFill, styles.container]}
     >
       <Animated.View entering={FadeIn.duration(600)} style={logoStyle}>
-        <Text style={styles.title}>subwatch</Text>
+        <Image
+          source={require("../../assets/images/logo.svg")}
+          style={{
+            width: 76,
+            height: 76,
+            marginBottom: 16,
+            marginHorizontal: "auto",
+          }}
+        />
+        <Text style={styles.title}>Subwatch</Text>
         <Text style={styles.tagline}>Track every subscription</Text>
       </Animated.View>
     </Animated.View>
