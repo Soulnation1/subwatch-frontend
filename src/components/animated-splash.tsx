@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { useEffect } from "react";
 import { StyleSheet, Text } from "react-native";
+import { colors } from "../styles/colors";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -54,7 +55,7 @@ export default function AnimatedSplash({ onFinish, onLayout }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#146746",
+    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },
