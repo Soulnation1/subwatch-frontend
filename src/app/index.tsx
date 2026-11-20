@@ -12,7 +12,7 @@ export default function Index() {
   };
   return (
     <ScrollView
-      contentContainerStyle={{ backgroundColor: colors.background }}
+      contentContainerStyle={{ flexGrow: 1, backgroundColor: colors.background }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
