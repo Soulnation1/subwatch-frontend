@@ -21,7 +21,7 @@ export default function RootLayout() {
 
   return (
     <>
-      <Stack />
+      <Stack screenOptions={{ headerShown: false }} />
       {!splashDone && (
         <AnimatedSplash onFinish={handleFinish} onLayout={handleLayout} />
       )}

@@ -3,6 +3,7 @@ export const colors = {
     background: "#FFFFFF",
     surface: "#F5F7F6",
     text: "#111111",
+    Text: "#FFFFFF",
     textMuted: "#6B7280",
     danger: "#DC2626",
 };
