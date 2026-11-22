@@ -10,6 +10,7 @@ type Props = {
   iconPosition?: "left" | "right";
   variant?: "outline" | "plain";
   style?: StyleProp<ViewStyle>;
+  color?: string;
 };
 
 export default function Button({
@@ -19,9 +20,10 @@ export default function Button({
   iconPosition = "left",
   variant = "outline",
   style,
+  color = colors.primary,
 }: Props) {
   const iconEl = icon ? (
-    <Ionicons name={icon} size={18} color={colors.primary} />
+    <Ionicons name={icon} size={18} color={color} />
   ) : null;
 
   return (
@@ -38,7 +40,7 @@ export default function Button({
       {iconPosition === "left" && iconEl}
       <AppText
         variant="title"
-        color={colors.primary}
+        color={color}
         style={variant === "plain" ? styles.plainLabel : styles.label}
       >
         {title}
