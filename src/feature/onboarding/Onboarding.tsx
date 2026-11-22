@@ -57,7 +57,7 @@ const OnboardingFlow = () => {
     if (currentIndex < onboardingSteps.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      console.log('Navigate to dashboard');
+      router.replace('/dashboard');
     }
   };
 

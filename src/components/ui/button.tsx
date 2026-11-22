@@ -4,13 +4,14 @@ import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-nat
 import AppText from "./app-text";
 
 type Props = {
-  title: string;
+  title?: string;
   onPress?: () => void;
   icon?: keyof typeof Ionicons.glyphMap;
   iconPosition?: "left" | "right";
   variant?: "outline" | "plain";
   style?: StyleProp<ViewStyle>;
   color?: string;
+  accessibilityLabel?: string;
 };
 
 export default function Button({
@@ -21,6 +22,7 @@ export default function Button({
   variant = "outline",
   style,
   color = colors.primary,
+  accessibilityLabel = title,
 }: Props) {
   const iconEl = icon ? (
     <Ionicons name={icon} size={18} color={color} />
@@ -30,6 +32,7 @@ export default function Button({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       style={({ pressed }) => [
         styles.base,
         styles[variant],
@@ -38,13 +41,15 @@ export default function Button({
       ]}
     >
       {iconPosition === "left" && iconEl}
-      <AppText
-        variant="title"
-        color={color}
-        style={variant === "plain" ? styles.plainLabel : styles.label}
-      >
-        {title}
-      </AppText>
+      {title ? (
+        <AppText
+          variant="title"
+          color={color}
+          style={variant === "plain" ? styles.plainLabel : styles.label}
+        >
+          {title}
+        </AppText>
+      ) : null}
       {iconPosition === "right" && iconEl}
     </Pressable>
   );
