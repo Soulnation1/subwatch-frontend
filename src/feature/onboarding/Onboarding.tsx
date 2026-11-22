@@ -2,7 +2,7 @@
 
 
 
-import Button from '@/styles/Button';
+import Button from '@/components/ui/button';
 import { colors } from '@/styles/colors';
 import { Image } from 'expo-image';
 import { useRef, useState } from 'react';
@@ -62,6 +62,7 @@ const OnboardingFlow = () => {
   const { width } = useWindowDimensions();
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [height, setHeight] = useState(0);
 
   const flatListRef = useRef<FlatList>(null);
 
@@ -95,12 +96,13 @@ const OnboardingFlow = () => {
           styles.slide,
           {
             width,
+            height,
             backgroundColor: item.backgroundColor,
           },
         ]}
       >
         <Image
-          source={require('../../../../assets/images/logo.svg')}
+          source={require('../../../assets/images/logo.svg')}
           style={styles.logo}
           contentFit="contain"
         />
@@ -151,7 +153,9 @@ const OnboardingFlow = () => {
 
         <Button
           title={item.Button.title}
-          Icon={item.Button.Icon}
+          icon={item.Button.Icon}
+          iconPosition="right"
+          variant="plain"
           style={[
             styles.button,
             {
@@ -168,6 +172,8 @@ const OnboardingFlow = () => {
   return (
     <FlatList
       ref={flatListRef}
+      style={styles.list}
+      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
       data={onboardingSteps}
       renderItem={renderItem}
       keyExtractor={(_, index) => index.toString()}
@@ -187,6 +193,7 @@ const OnboardingFlow = () => {
 export default OnboardingFlow;
 
 const styles = StyleSheet.create({
+  list: { flex: 1 },
   slide: {
     flex: 1,
     justifyContent: 'center',

@@ -1,0 +1,34 @@
+import { colors, spacing } from "@/styles/colors";
+import { Ionicons } from "@expo/vector-icons";
+import { Link, type Href } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import AppText from "./app-text";
+
+type Props = { title: string; actionLabel?: string; actionHref?: Href };
+
+export default function SectionHeader({ title, actionLabel, actionHref }: Props) {
+  return (
+    <View style={styles.row}>
+      <AppText variant="title">{title}</AppText>
+      {actionLabel && actionHref && (
+        <Link href={actionHref} style={styles.action}>
+          <AppText variant="title" color={colors.primary} style={styles.actionText}>
+            {actionLabel}{" "}
+          </AppText>
+          <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+        </Link>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.md,
+  },
+  action: { flexDirection: "row", alignItems: "center" },
+  actionText: { fontSize: 16 },
+});

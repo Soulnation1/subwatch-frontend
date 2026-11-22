@@ -1,9 +1,65 @@
-import { Text, ScrollView } from "react-native";
+import AppText from "@/components/ui/app-text";
+import Button from "@/components/ui/button";
+import Card from "@/components/ui/card";
+import Screen from "@/components/ui/screen";
+import SectionHeader from "@/components/ui/section-header";
+import { subscriptions } from "@/feature/home/data";
+import PaymentMetricsCard from "@/feature/home/payment-metrics";
+import SubscriptionRow from "@/feature/home/subscription-row";
+import SummaryCard from "@/feature/home/summary-card";
+import { colors } from "@/styles/colors";
+import universalStyles from "@/styles/shared";
+import { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 export default function Dashboard() {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 2000);
+  }, []);
+
   return (
-    <ScrollView>
-      <Text>Dashboard</Text>
-    </ScrollView>
+    <Screen refreshing={refreshing} onRefresh={onRefresh}>
+      <AppText variant="brand">
+        subwatch<AppText variant="brand" color={colors.primary}>.</AppText>
+      </AppText>
+
+      <View>
+        <AppText variant="eyebrow">Your subscriptions</AppText>
+        <AppText variant="heading">Your money, in focus.</AppText>
+      </View>
+
+      <SummaryCard amount="₦20,400" count={4} yearly="₦244,800" />
+
+      <View style={[universalStyles.flexX, styles.metrics]}>
+        <PaymentMetricsCard title="Active plans" value="4" />
+        <PaymentMetricsCard title="Next payment" value="6" unit="days" />
+      </View>
+
+      <View>
+        <SectionHeader
+          title="Upcoming renewals"
+          actionLabel="See all"
+          actionHref="/dashboard/subscriptions"
+        />
+        <Card>
+          {subscriptions.map((subscription, index) => (
+            <SubscriptionRow
+              key={subscription.id}
+              subscription={subscription}
+              showDivider={index < subscriptions.length - 1}
+            />
+          ))}
+        </Card>
+      </View>
+
+      <Button title="Add a subscription" icon="add" />
+    </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  metrics: { gap: 12 },
+});
