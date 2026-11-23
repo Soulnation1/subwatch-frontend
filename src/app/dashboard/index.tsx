@@ -1,5 +1,5 @@
+import AddButton from "@/components/ui/add-subscription-button";
 import AppText from "@/components/ui/app-text";
-import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Screen from "@/components/ui/screen";
 import SectionHeader from "@/components/ui/section-header";
@@ -9,6 +9,7 @@ import SubscriptionRow from "@/feature/home/subscription-row";
 import SummaryCard from "@/feature/home/summary-card";
 import { colors } from "@/styles/colors";
 import universalStyles from "@/styles/shared";
+import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -55,7 +56,10 @@ export default function Dashboard() {
         </Card>
       </View>
 
-      <Button title="Add a subscription" icon="add" />
+      <AddButton
+        title="Add a subscription"
+        onPress={() => router.push("/add-subscription")}
+      />
     </Screen>
   );
 }

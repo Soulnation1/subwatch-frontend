@@ -1,21 +1,10 @@
-
-
-
-
 import Button from '@/components/ui/button';
 import { colors } from '@/styles/colors';
 import { Image } from 'expo-image';
-import { useRef, useState } from 'react';
+import { router } from 'expo-router';
+import { useState } from 'react';
 
-import {
-  FlatList,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 const onboardingSteps = [
   {
@@ -59,48 +48,39 @@ const onboardingSteps = [
 ];
 
 const OnboardingFlow = () => {
-  const { width } = useWindowDimensions();
-
+  const handleSkipOnboarding = () => {
+   router.replace('/');
+  };
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [height, setHeight] = useState(0);
-
-  const flatListRef = useRef<FlatList>(null);
 
   const handleNext = () => {
     if (currentIndex < onboardingSteps.length - 1) {
-      flatListRef.current?.scrollToIndex({
-        index: currentIndex + 1,
-        animated: true,
-      });
+      setCurrentIndex(currentIndex + 1);
     } else {
-      console.log('Navigate to dashboard');
+      router.replace('/dashboard');
     }
   };
 
-  const handleScroll = (
-    event: NativeSyntheticEvent<NativeScrollEvent>
-  ) => {
-    const index = Math.round(
-      event.nativeEvent.contentOffset.x / width
-    );
+  const item: any = onboardingSteps[currentIndex];
+  const index = currentIndex;
+  const isPrimary = item.backgroundColor === colors.primary;
 
-    setCurrentIndex(index);
-  };
-
-  const renderItem = ({ item, index }: any) => {
-    const isPrimary = item.backgroundColor === colors.primary;
-
-    return (
+  return (
       <View
         style={[
           styles.slide,
-          {
-            width,
-            height,
-            backgroundColor: item.backgroundColor,
-          },
+          { backgroundColor: item.backgroundColor },
         ]}
       >
+        {index > 0 && index < onboardingSteps.length - 1 && (
+          <Button
+            title="Skip"
+            variant="plain"
+            style={styles.skip}
+            color={colors.textMuted}
+            onPress={handleSkipOnboarding}
+          />
+        )}
         <Image
           source={require('../../../assets/images/logo.svg')}
           style={styles.logo}
@@ -115,6 +95,7 @@ const OnboardingFlow = () => {
         >
           {item.title}
         </Text>
+       
 
         {Array.isArray(item.description) ? (
           item.description.map((description: string, i: number) => (
@@ -166,34 +147,12 @@ const OnboardingFlow = () => {
           onPress={handleNext}
         />
       </View>
-    );
-  };
-
-  return (
-    <FlatList
-      ref={flatListRef}
-      style={styles.list}
-      onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
-      data={onboardingSteps}
-      renderItem={renderItem}
-      keyExtractor={(_, index) => index.toString()}
-      horizontal
-      pagingEnabled
-      showsHorizontalScrollIndicator={false}
-      onMomentumScrollEnd={handleScroll}
-      getItemLayout={(_, index) => ({
-        length: width,
-        offset: width * index,
-        index,
-      })}
-    />
   );
 };
 
 export default OnboardingFlow;
 
 const styles = StyleSheet.create({
-  list: { flex: 1 },
   slide: {
     flex: 1,
     justifyContent: 'center',
@@ -239,6 +198,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
 
+  skip: {
+    position: 'absolute',
+    top: 40,
+    right: 24,
+  },
   button: {
     marginTop: 20,
     minWidth: 180,
