@@ -8,7 +8,7 @@ type Props = {
   onPress?: () => void;
   icon?: keyof typeof Ionicons.glyphMap;
   iconPosition?: "left" | "right";
-  variant?: "outline" | "plain";
+  variant?: "outline" | "plain" | "solid";
   style?: StyleProp<ViewStyle>;
 };
 
@@ -20,9 +20,8 @@ export default function Button({
   variant = "outline",
   style,
 }: Props) {
-  const iconEl = icon ? (
-    <Ionicons name={icon} size={18} color={colors.primary} />
-  ) : null;
+  const tint = variant === "solid" ? colors.onPrimary : colors.primary;
+  const iconEl = icon ? <Ionicons name={icon} size={18} color={tint} /> : null;
 
   return (
     <Pressable
@@ -38,7 +37,7 @@ export default function Button({
       {iconPosition === "left" && iconEl}
       <AppText
         variant="title"
-        color={colors.primary}
+        color={tint}
         style={variant === "plain" ? styles.plainLabel : styles.label}
       >
         {title}
@@ -66,6 +65,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 28,
     borderRadius: 12,
+  },
+  solid: {
+    paddingVertical: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
   },
   pressed: { opacity: 0.7 },
   label: { fontSize: 16 },

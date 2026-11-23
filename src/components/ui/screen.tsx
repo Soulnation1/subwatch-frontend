@@ -14,6 +14,7 @@ export default function Screen({ children, refreshing = false, onRefresh }: Prop
 
   return (
     <ScrollView
+      keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: colors.screen }}
       contentContainerStyle={[styles.content, { paddingTop: top + spacing.md }]}
       refreshControl={

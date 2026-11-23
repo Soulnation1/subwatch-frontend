@@ -17,7 +17,11 @@ export default function Input({
 
   return (
     <View style={styles.field}>
-      {label && <AppText variant="muted">{label}</AppText>}
+      {label && (
+        <AppText variant="body" style={styles.label}>
+          {label}
+        </AppText>
+      )}
       <TextInput
         placeholderTextColor={colors.textMuted}
         accessibilityLabel={label}
@@ -47,7 +51,8 @@ export default function Input({
 }
 
 const styles = StyleSheet.create({
-  field: { gap: spacing.xs },
+  field: { gap: spacing.sm },
+  label: { fontWeight: "700" },
   input: {
     backgroundColor: colors.card,
     borderWidth: 1,
