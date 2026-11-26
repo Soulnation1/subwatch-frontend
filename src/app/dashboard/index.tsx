@@ -2,6 +2,7 @@ import AddButton from "@/components/ui/add-subscription-button";
 import AppText from "@/components/ui/app-text";
 import Card from "@/components/ui/card";
 import Screen from "@/components/ui/screen";
+import ScreenHeader from "@/components/ui/screen-header";
 import SectionHeader from "@/components/ui/section-header";
 import { subscriptions } from "@/feature/home/data";
 import PaymentMetricsCard from "@/feature/home/payment-metrics";
@@ -30,9 +31,11 @@ export default function Dashboard() {
 };
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
-      <AppText variant="brand">
-        subwatch<AppText variant="brand" color={colors.primary}>.</AppText>
-      </AppText>
+    <View style={styles.dashboardHeader}>
+       <ScreenHeader
+     title="Dashboard"
+    />
+    </View>
 
       <View>
         <AppText variant="eyebrow">Your subscriptions</AppText>
@@ -75,5 +78,15 @@ export default function Dashboard() {
 }
 
 const styles = StyleSheet.create({
-  metrics: { gap: 12 },
+  metrics: { 
+    gap: 12 
+  },
+  
+dashboardHeader:{
+  flex:1,
+  justifyContent:center,
+  alignItems:center,
+
+}
+
 });
