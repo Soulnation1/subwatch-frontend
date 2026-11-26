@@ -1,13 +1,15 @@
 import { Subscription } from '@/feature/home/subscription-row'
+import { useCurrencyFormatter } from '@/feature/preferences/preferences-store'
 import { useColors } from '@/feature/theme/theme-store'
 import { StyleSheet, View } from 'react-native'
 import AppText from './app-text'
 
 const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription }) => {
   const colors = useColors()
+  const formatMoney = useCurrencyFormatter()
   const notFound = "Subscription not found"
   const rows = [
-    { label: "Cost", value: subscription?.cost },
+    { label: "Cost", value: subscription && formatMoney(subscription.cost) },
     { label: "Billing Cycle", value: subscription?.billingCycle },
     { label: "Category", value: subscription?.category },
     { label: "Next Renewal Date", value: subscription?.nextRenewalDate },

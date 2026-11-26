@@ -4,6 +4,7 @@ import ScreenHeader from "@/components/ui/screen-header";
 import Tabs from "@/components/ui/tabs";
 import { subscriptions } from "@/feature/home/data";
 import { spacing } from "@/styles/colors";
+import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import { useColors } from "@/feature/theme/theme-store";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -11,11 +12,11 @@ import { StyleSheet, View } from "react-native";
 export type Period = "monthly" | "yearly";
 
 const parseCost = (cost: string) => Number(cost.replace(/[^0-9.]/g, "")) || 0;
-const formatNaira = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 
 export default function Analytics() {
   const [period, setPeriod] = useState<Period>("monthly");
   const colors = useColors();
+  const formatMoney = useCurrencyFormatter();
   const multiplier = period === "yearly" ? 12 : 1;
 
   const { total, categories } = useMemo(() => {
@@ -46,7 +47,7 @@ export default function Analytics() {
       <Card style={styles.totalCard}>
         <AppText variant="eyebrow">Total {period} cost</AppText>
         <AppText variant="brand" style={styles.total}>
-          {formatNaira(total)}
+          {formatMoney(total)}
         </AppText>
         <AppText variant="muted">Across {subscriptions.length} subscriptions</AppText>
       </Card>
@@ -60,7 +61,7 @@ export default function Analytics() {
             <AppText variant="body" style={styles.categoryName}>
               {name}
             </AppText>
-            <AppText variant="body">{formatNaira(amount)}</AppText>
+            <AppText variant="body">{formatMoney(amount)}</AppText>
           </View>
           <View style={[styles.track, { backgroundColor: colors.border }]}>
             <View

@@ -1,4 +1,7 @@
+import AppText from "@/components/ui/app-text";
 import ScreenHeader from "@/components/ui/screen-header";
+import Select from "@/components/ui/select";
+import { currencies, usePreferencesStore } from "@/feature/preferences/preferences-store";
 import { themes } from "@/feature/theme/themes";
 import { useColors, useThemeStore } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
@@ -12,6 +15,10 @@ const handleThemeSelector = () => {
 export default function Settings() {
   const colors = useColors();
   const themeName = useThemeStore((s) => s.themeName);
+  const currency = usePreferencesStore((s) => s.currency);
+  const setCurrency = usePreferencesStore((s) => s.setCurrency);
+  const renewalReminders = usePreferencesStore((s) => s.renewalReminders);
+  const setRenewalReminders = usePreferencesStore((s) => s.setRenewalReminders);
 
   return (
     <View>
@@ -37,6 +44,33 @@ export default function Settings() {
             </View>
           </View>
         </Pressable>
+      </View>
+      <View style={styles.themeSection}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Preferences</Text>
+        <View style={[styles.preferencesCard, { borderColor: colors.border, backgroundColor: colors.card }]}>
+          <Select
+            label="Display currency"
+            value={currency}
+            options={currencies}
+            onChange={setCurrency}
+          />
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: renewalReminders }}
+            onPress={() => setRenewalReminders(!renewalReminders)}
+            style={styles.reminderRow}
+          >
+            <AppText variant="body">Renewal reminders</AppText>
+            <Ionicons
+              name={renewalReminders ? "checkbox" : "square-outline"}
+              size={26}
+              color={renewalReminders ? colors.primary : colors.textMuted}
+            />
+          </Pressable>
+        </View>
+        <AppText variant="muted" style={styles.note}>
+          Preview only: currency changes symbols without conversion. Notifications are not connected.
+        </AppText>
       </View>
     </View>
   );
@@ -74,6 +108,21 @@ const styles = StyleSheet.create({
   themeOptionDescription: {
     fontSize: 12,
     paddingTop: 8,
+  },
+  preferencesCard: {
+    marginVertical: 8,
+    borderWidth: 1,
+    borderRadius: 15,
+    padding: 14,
+    gap: 16,
+  },
+  reminderRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  note: {
+    marginTop: 4,
   },
   themeselector: {
     marginVertical: 8,

@@ -1,5 +1,6 @@
 import AppText from "@/components/ui/app-text";
 import { spacing } from "@/styles/colors";
+import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -22,6 +23,7 @@ type Props = { subscription: Subscription; showDivider?: boolean; onPress?: () =
 export default function SubscriptionRow({ subscription, showDivider, onPress }: Props) {
   const { name, cost, daysLeft, icon, color, billingCycle } = subscription;
   const colors = useColors();
+  const formatMoney = useCurrencyFormatter();
 
   return (
     <Pressable
@@ -36,7 +38,7 @@ export default function SubscriptionRow({ subscription, showDivider, onPress }: 
         <AppText variant="muted">Renews in {daysLeft} days</AppText>
       </View>
       <View style={styles.price}>
-        <AppText variant="title">{cost}</AppText>
+        <AppText variant="title">{formatMoney(cost)}</AppText>
         <AppText variant="muted">/mo</AppText>
       </View>
     </Pressable>

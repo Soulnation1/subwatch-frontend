@@ -27,7 +27,7 @@ const Login = () => {
   });
 
   const onLogin = async (values: LoginValues) => {
-    // TODO: call the login API with values
+  
     void values;
     useAccountStore.getState().markHasAccount();
     router.replace("/dashboard");

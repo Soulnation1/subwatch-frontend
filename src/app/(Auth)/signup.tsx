@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, router } from "expo-router";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
+import { Pressable, StyleSheet, type TextInputInstance } from "react-native";
 
 const SignUp = () => {
   const colors = useColors();
@@ -157,11 +157,6 @@ const SignUp = () => {
         style={styles.pill}
       />
 
-      <View style={styles.divider}>
-        <View style={[styles.line, { backgroundColor: colors.border }]} />
-        <AppText variant="muted">or</AppText>
-        <View style={[styles.line, { backgroundColor: colors.border }]} />
-      </View>
 
       
     </AuthLayout>
