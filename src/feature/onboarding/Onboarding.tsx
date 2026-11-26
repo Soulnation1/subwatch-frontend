@@ -49,7 +49,7 @@ const onboardingSteps = [
 
 const OnboardingFlow = () => {
   const handleSkipOnboarding = () => {
-   router.replace('/');
+   router.replace('/login');
   };
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -57,7 +57,7 @@ const OnboardingFlow = () => {
     if (currentIndex < onboardingSteps.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      router.replace('/dashboard');
+      router.replace('/login');
     }
   };
 

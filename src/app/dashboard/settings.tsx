@@ -6,7 +6,7 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 const handleThemeSelector = () => {
-  router.push("/dashboard/theme-appearance");
+  router.replace("/dashboard/theme-appearance");
 };
 
 export default function Settings() {

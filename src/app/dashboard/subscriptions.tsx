@@ -8,7 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 
 const handleSubscriptionDetails = (subscriptionId: string) => {
-  router.push({
+  router.replace({
     pathname: "/dashboard/subscription-details/[id]",
     params: { id: subscriptionId },
   });

@@ -16,12 +16,10 @@ const Login = () => {
   const passwordRef = useRef<TextInputInstance>(null);
 
   const handleLogin = () => {
-    // TODO: replace with API auth once integration lands
     router.replace("/dashboard");
   };
 
   const handleGoogle = () => {
-    // TODO: Google sign-in
   };
 
   return (
