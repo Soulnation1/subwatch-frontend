@@ -81,11 +81,10 @@ const styles = StyleSheet.create({
   metrics: { 
     gap: 12 
   },
-  
+
 dashboardHeader:{
   flex:1,
-  justifyContent:center,
-  alignItems:center,
+ 
 
 }
 
