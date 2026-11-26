@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
 
 import AnimatedSplash from "@/components/animated-splash";
+import Toast from "@/components/ui/toast";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { useStoreHydrated, useThemeHydrated, useThemeStore } from "@/feature/theme/theme-store";
 import { StatusBar } from "expo-status-bar";
@@ -29,6 +30,7 @@ export default function RootLayout() {
     <>
       <StatusBar style={themeName === "midnight" ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false }} />
+      <Toast />
       {!splashDone && (
         <AnimatedSplash onFinish={handleFinish} onLayout={handleLayout} />
       )}

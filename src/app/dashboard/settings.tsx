@@ -1,4 +1,5 @@
 import AppText from "@/components/ui/app-text";
+import Button from "@/components/ui/button";
 import ScreenHeader from "@/components/ui/screen-header";
 import Select from "@/components/ui/select";
 import { currencies, usePreferencesStore } from "@/feature/preferences/preferences-store";
@@ -10,6 +11,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 const handleThemeSelector = () => {
   router.replace("/dashboard/theme-appearance");
+};
+
+const handleLogout = () => {
+  router.replace("/login");
 };
 
 export default function Settings() {
@@ -72,6 +77,13 @@ export default function Settings() {
           Preview only: currency changes symbols without conversion. Notifications are not connected.
         </AppText>
       </View>
+      <Button
+        title="Log out"
+        icon="log-out-outline"
+        color={colors.danger}
+        onPress={handleLogout}
+        style={styles.logout}
+      />
     </View>
   );
 }
@@ -120,6 +132,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  logout: {
+    marginTop: 24,
+    marginBottom: 24,
   },
   note: {
     marginTop: 4,

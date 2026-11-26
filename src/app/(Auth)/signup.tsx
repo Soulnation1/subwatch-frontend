@@ -2,15 +2,19 @@ import AppText from "@/components/ui/app-text";
 import AuthLayout from "@/components/ui/auth-layout";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
+import { signUp } from "@/feature/auth/auth-api";
 import { signupSchema, type SignupValues } from "@/feature/auth/schemas";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { useColors } from "@/feature/theme/theme-store";
+import { ApiError } from "@/lib/api";
+import { withMinDuration } from "@/lib/min-duration";
 import { spacing } from "@/styles/colors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, router } from "expo-router";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Pressable, StyleSheet, type TextInputInstance } from "react-native";
+import { StyleSheet, type TextInputInstance } from "react-native";
 
 const SignUp = () => {
   const colors = useColors();
@@ -31,8 +35,15 @@ const SignUp = () => {
   });
 
   const onSignUp = async (values: SignupValues) => {
-    // TODO: call the signup API with values
-    void values;
+    try {
+      await withMinDuration(signUp(values));
+    } catch (e) {
+      toast.error(
+        e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
+      );
+      return;
+    }
+    toast.success("Account created. Welcome to SubWatch!");
     useAccountStore.getState().markHasAccount();
     router.replace("/dashboard");
   };
@@ -40,6 +51,7 @@ const SignUp = () => {
 
   return (
     <AuthLayout
+      loading={isSubmitting}
       subHeader="Create Account"
       description="Start tracking your subscriptions today."
       footer={
@@ -102,7 +114,6 @@ const SignUp = () => {
             value={value}
             onChangeText={(text) => {
               onChange(text);
-              // Re-check the match when the password changes after confirm was filled in
               if (getFieldState("confirmPassword").isTouched) trigger("confirmPassword");
             }}
             onBlur={onBlur}
@@ -138,14 +149,6 @@ const SignUp = () => {
         )}
       />
 
-      <Link href="/forgot-password" asChild>
-        <Pressable style={styles.forgot} hitSlop={8}>
-          <AppText variant="muted" color={colors.primary} style={styles.link}>
-            Forgot password?
-          </AppText>
-        </Pressable>
-      </Link>
-
       <Button
         title="Sign Up"
         icon="arrow-forward"
@@ -153,12 +156,8 @@ const SignUp = () => {
         variant="solid"
         color={colors.onPrimary}
         onPress={submit}
-        disabled={isSubmitting}
         style={styles.pill}
       />
-
-
-      
     </AuthLayout>
   );
 };

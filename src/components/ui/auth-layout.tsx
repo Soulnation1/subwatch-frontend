@@ -4,15 +4,17 @@ import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AppText from "./app-text";
+import Loader from "./loader";
 
 export type AuthLayoutProps = {
   subHeader: string;
   children: ReactNode;
   description?: string;
   footer?: ReactNode;
+  loading?: boolean;
 };
 
-const AuthLayout = ({ subHeader, children, description, footer }: AuthLayoutProps) => {
+const AuthLayout = ({ subHeader, children, description, footer, loading = false }: AuthLayoutProps) => {
   const colors = useColors();
   const { top, bottom } = useSafeAreaInsets();
 
@@ -52,6 +54,7 @@ const AuthLayout = ({ subHeader, children, description, footer }: AuthLayoutProp
 
         {footer && <View style={styles.footer}>{footer}</View>}
       </ScrollView>
+      {loading && <Loader fullScreen />}
     </KeyboardAvoidingView>
   );
 };

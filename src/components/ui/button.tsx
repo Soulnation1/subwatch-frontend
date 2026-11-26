@@ -1,7 +1,7 @@
 import { radius, spacing } from "@/styles/colors";
 import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import AppText from "./app-text";
 
 type Props = {
@@ -14,6 +14,7 @@ type Props = {
   color?: string;
   accessibilityLabel?: string;
   disabled?: boolean;
+  loading?: boolean;
 };
 
 export default function Button({
@@ -26,11 +27,13 @@ export default function Button({
   color,
   accessibilityLabel = title,
   disabled = false,
+  loading = false,
 }: Props) {
   const colors = useColors();
   const labelColor = color ?? colors.primary;
-  const tint = variant === "solid" || !title ? colors.onPrimary : colors.primary;
+  const tint = variant === "solid" || !title ? colors.onPrimary : labelColor;
   const iconEl = icon ? <Ionicons name={icon} size={18} color={tint} /> : null;
+  const isDisabled = disabled || loading;
   const variantStyle = {
     outline: { borderColor: colors.border, backgroundColor: colors.card },
     plain: null,
@@ -40,30 +43,36 @@ export default function Button({
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
+      disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled: isDisabled, busy: loading }}
       style={({ pressed }) => [
         styles.base,
         styles[variant],
         variantStyle,
         style,
         pressed && styles.pressed,
-        disabled && styles.disabled,
+        isDisabled && styles.disabled,
       ]}
     >
-      {iconPosition === "left" && iconEl}
-      {title ? (
-        <AppText
-          variant="title"
-          color={labelColor}
-          style={variant === "plain" ? styles.plainLabel : styles.label}
-        >
-          {title}
-        </AppText>
-      ) : null}
-      {iconPosition === "right" && iconEl}
+      {loading ? (
+        <ActivityIndicator size="small" color={labelColor} />
+      ) : (
+        <>
+          {iconPosition === "left" && iconEl}
+          {title ? (
+            <AppText
+              variant="title"
+              color={labelColor}
+              style={variant === "plain" ? styles.plainLabel : styles.label}
+            >
+              {title}
+            </AppText>
+          ) : null}
+          {iconPosition === "right" && iconEl}
+        </>
+      )}
     </Pressable>
   );
 }
