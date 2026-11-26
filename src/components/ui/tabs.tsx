@@ -3,13 +3,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export type TabOption<T extends string> = { label: string; value: T };
 
+type Palette = { accent: string; card: string; border: string; text: string; onAccent: string };
+
 type Props<T extends string> = {
   options: TabOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  palette?: Palette;
 };
 
-export default function Tabs<T extends string>({ options, value, onChange }: Props<T>) {
+export default function Tabs<T extends string>({ options, value, onChange, palette }: Props<T>) {
   return (
     <View style={styles.row} accessibilityRole="tablist">
       {options.map((option) => {
@@ -20,9 +23,22 @@ export default function Tabs<T extends string>({ options, value, onChange }: Pro
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.tab, selected && styles.selectedTab]}
+            style={[
+              styles.tab,
+              selected && styles.selectedTab,
+              palette && {
+                backgroundColor: selected ? palette.accent : palette.card,
+                borderColor: selected ? palette.accent : palette.border,
+              },
+            ]}
           >
-            <Text style={[styles.label, selected && styles.selectedLabel]}>
+            <Text
+              style={[
+                styles.label,
+                selected && styles.selectedLabel,
+                palette && { color: selected ? palette.onAccent : palette.text },
+              ]}
+            >
               {option.label}
             </Text>
           </Pressable>
