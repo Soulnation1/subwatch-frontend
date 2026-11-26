@@ -13,6 +13,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   color?: string;
   accessibilityLabel?: string;
+  disabled?: boolean;
 };
 
 export default function Button({
@@ -24,6 +25,7 @@ export default function Button({
   style,
   color,
   accessibilityLabel = title,
+  disabled = false,
 }: Props) {
   const colors = useColors();
   const labelColor = color ?? colors.primary;
@@ -38,14 +40,17 @@ export default function Button({
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.base,
         styles[variant],
         variantStyle,
         style,
         pressed && styles.pressed,
+        disabled && styles.disabled,
       ]}
     >
       {iconPosition === "left" && iconEl}
@@ -85,6 +90,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   pressed: { opacity: 0.7 },
+  disabled: { opacity: 0.5 },
   label: { fontSize: 16 },
   plainLabel: { fontSize: 18, fontWeight: "600" },
 });

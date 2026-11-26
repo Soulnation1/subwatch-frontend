@@ -2,26 +2,37 @@ import AppText from "@/components/ui/app-text";
 import AuthLayout from "@/components/ui/auth-layout";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import { useAccountStore } from "@/feature/onboarding/account-store";
+import { loginSchema, type LoginValues } from "@/feature/auth/schemas";
 import { useColors } from "@/feature/theme/theme-store";
 import { spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, router } from "expo-router";
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
-
-import { useAccountStore } from "@/feature/onboarding/account-store";
-
 
 const Login = () => {
   const colors = useColors();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const passwordRef = useRef<TextInputInstance>(null);
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+    mode: "onTouched",
+    defaultValues: { email: "", password: "" },
+  });
 
-  const handleLogin = () => {
+  const onLogin = async (values: LoginValues) => {
+    // TODO: call the login API with values
+    void values;
     useAccountStore.getState().markHasAccount();
     router.replace("/dashboard");
   };
+  const submit = () => handleSubmit(onLogin)();
 
   const handleGoogle = () => {
   };
@@ -39,30 +50,46 @@ const Login = () => {
         </AppText>
       }
     >
-      <Input
-        icon="mail-outline"
-        placeholder="Email address"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-        onSubmitEditing={() => passwordRef.current?.focus()}
+      <Controller
+        control={control}
+        name="email"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            icon="mail-outline"
+            placeholder="Email address"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={errors.email?.message}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+          />
+        )}
       />
-      <Input
-        ref={passwordRef}
-        icon="lock-closed-outline"
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="password"
-        textContentType="password"
-        returnKeyType="go"
-        onSubmitEditing={handleLogin}
+      <Controller
+        control={control}
+        name="password"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            ref={passwordRef}
+            icon="lock-closed-outline"
+            placeholder="Password"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={errors.password?.message}
+            secureTextEntry
+            autoCapitalize="none"
+            autoComplete="password"
+            textContentType="password"
+            returnKeyType="go"
+            onSubmitEditing={submit}
+          />
+        )}
       />
 
       <Link href="/forgot-password" asChild>
@@ -79,7 +106,8 @@ const Login = () => {
         iconPosition="right"
         variant="solid"
         color={colors.onPrimary}
-        onPress={handleLogin}
+        onPress={submit}
+        disabled={isSubmitting}
         style={styles.pill}
       />
 
