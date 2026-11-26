@@ -3,12 +3,11 @@ import AuthLayout from "@/components/ui/auth-layout";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import { signUp } from "@/feature/auth/auth-api";
 import { signupSchema, type SignupValues } from "@/feature/auth/schemas";
+import { useSignUp } from "@/feature/auth/use-auth";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { useColors } from "@/feature/theme/theme-store";
 import { ApiError } from "@/lib/api";
-import { withMinDuration } from "@/lib/min-duration";
 import { spacing } from "@/styles/colors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, router } from "expo-router";
@@ -27,31 +26,34 @@ const SignUp = () => {
     handleSubmit,
     trigger,
     getFieldState,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
     mode: "onTouched",
     defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
   });
 
-  const onSignUp = async (values: SignupValues) => {
-    try {
-      await withMinDuration(signUp(values));
-    } catch (e) {
-      toast.error(
-        e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
-      );
-      return;
-    }
-    toast.success("Account created. Welcome to SubWatch!");
-    useAccountStore.getState().markHasAccount();
-    router.replace("/dashboard");
+  const signUp = useSignUp();
+
+  const onSignUp = (values: SignupValues) =>
+    signUp.mutate(values, {
+      onSuccess: () => {
+        toast.success("Account created. Welcome to SubWatch!");
+        useAccountStore.getState().markHasAccount();
+        router.replace("/dashboard");
+      },
+      onError: (e) =>
+        toast.error(
+          e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
+        ),
+    });
+  const submit = () => {
+    if (!signUp.isPending) handleSubmit(onSignUp)();
   };
-  const submit = () => handleSubmit(onSignUp)();
 
   return (
     <AuthLayout
-      loading={isSubmitting}
+      loading={signUp.isPending}
       subHeader="Create Account"
       description="Start tracking your subscriptions today."
       footer={
