@@ -6,6 +6,8 @@ import { useState } from 'react';
 
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useAccountStore } from "@/feature/onboarding/account-store";
+
 const onboardingSteps = [
   {
     title: 'SubWatch',
@@ -47,17 +49,20 @@ const onboardingSteps = [
   },
 ];
 
+const finishOnboarding = () => {
+  useAccountStore.getState().completeOnboarding();
+  router.replace('/signup');
+};
+
 const OnboardingFlow = () => {
-  const handleSkipOnboarding = () => {
-   router.replace('/login');
-  };
+  const handleSkipOnboarding = finishOnboarding;
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
     if (currentIndex < onboardingSteps.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      router.replace('/login');
+      finishOnboarding();
     }
   };
 

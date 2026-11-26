@@ -54,14 +54,23 @@ export const useColors = () => {
 export const useTextScale = () =>
   textScales[useThemeStore((s) => s.textSize)];
 
-export const useThemeHydrated = () => {
-  const [hydrated, setHydrated] = useState(useThemeStore.persist.hasHydrated());
+export const useThemeHydrated = () => useStoreHydrated(useThemeStore);
+
+type PersistedStore = {
+  persist: {
+    hasHydrated: () => boolean;
+    onFinishHydration: (fn: () => void) => () => void;
+  };
+};
+
+export const useStoreHydrated = (store: PersistedStore) => {
+  const [hydrated, setHydrated] = useState(store.persist.hasHydrated());
 
   useEffect(() => {
-    const unsubscribe = useThemeStore.persist.onFinishHydration(() => setHydrated(true));
-    setHydrated(useThemeStore.persist.hasHydrated());
+    const unsubscribe = store.persist.onFinishHydration(() => setHydrated(true));
+    setHydrated(store.persist.hasHydrated());
     return unsubscribe;
-  }, []);
+  }, [store]);
 
   return hydrated;
 };

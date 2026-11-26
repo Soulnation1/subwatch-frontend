@@ -9,6 +9,9 @@ import { Link, router } from "expo-router";
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
 
+import { useAccountStore } from "@/feature/onboarding/account-store";
+
+
 const Login = () => {
   const colors = useColors();
   const [email, setEmail] = useState("");
@@ -16,6 +19,7 @@ const Login = () => {
   const passwordRef = useRef<TextInputInstance>(null);
 
   const handleLogin = () => {
+    useAccountStore.getState().markHasAccount();
     router.replace("/dashboard");
   };
 
