@@ -1,17 +1,18 @@
 import AppText from "@/components/ui/app-text";
 import Card from "@/components/ui/card";
-import { colors } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { StyleSheet, View } from "react-native";
 
 type Props = { amount: string; count: number; yearly: string };
 
 export default function SummaryCard({ amount, count, yearly }: Props) {
+  const colors = useColors();
   return (
     <Card variant="primary" style={styles.card}>
       <AppText variant="eyebrow" color={colors.onPrimary}>
         Monthly spending
       </AppText>
-      <AppText style={styles.amount}>{amount}</AppText>
+      <AppText style={styles.amount} color={colors.onPrimary}>{amount}</AppText>
       <View>
         <AppText color={colors.onPrimary}>
           Across {count} subscriptions · {yearly}/year
@@ -23,5 +24,5 @@ export default function SummaryCard({ amount, count, yearly }: Props) {
 
 const styles = StyleSheet.create({
   card: { gap: 12, paddingVertical: 32 },
-  amount: { fontSize: 48, fontWeight: "800", color: colors.onPrimary },
+  amount: { fontSize: 48, fontWeight: "800" },
 });

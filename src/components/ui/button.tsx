@@ -1,4 +1,5 @@
-import { colors, radius, spacing } from "@/styles/colors";
+import { radius, spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import AppText from "./app-text";
@@ -21,11 +22,18 @@ export default function Button({
   iconPosition = "left",
   variant = "outline",
   style,
-  color = colors.primary,
+  color,
   accessibilityLabel = title,
 }: Props) {
+  const colors = useColors();
+  const labelColor = color ?? colors.primary;
   const tint = variant === "solid" || !title ? colors.onPrimary : colors.primary;
   const iconEl = icon ? <Ionicons name={icon} size={18} color={tint} /> : null;
+  const variantStyle = {
+    outline: { borderColor: colors.border, backgroundColor: colors.card },
+    plain: null,
+    solid: { backgroundColor: colors.primary },
+  }[variant];
 
   return (
     <Pressable
@@ -35,6 +43,7 @@ export default function Button({
       style={({ pressed }) => [
         styles.base,
         styles[variant],
+        variantStyle,
         style,
         pressed && styles.pressed,
       ]}
@@ -43,7 +52,7 @@ export default function Button({
       {title ? (
         <AppText
           variant="title"
-          color={color}
+          color={labelColor}
           style={variant === "plain" ? styles.plainLabel : styles.label}
         >
           {title}
@@ -65,8 +74,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
   },
   plain: {
     paddingVertical: 14,
@@ -76,7 +83,6 @@ const styles = StyleSheet.create({
   solid: {
     paddingVertical: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
   },
   pressed: { opacity: 0.7 },
   label: { fontSize: 16 },

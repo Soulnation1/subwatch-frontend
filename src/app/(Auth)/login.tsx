@@ -1,0 +1,131 @@
+import AppText from "@/components/ui/app-text";
+import AuthLayout from "@/components/ui/auth-layout";
+import Button from "@/components/ui/button";
+import Input from "@/components/ui/input";
+import { useColors } from "@/feature/theme/theme-store";
+import { spacing } from "@/styles/colors";
+import { Ionicons } from "@expo/vector-icons";
+import { Link, router } from "expo-router";
+import { useRef, useState } from "react";
+import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
+
+const Login = () => {
+  const colors = useColors();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const passwordRef = useRef<TextInputInstance>(null);
+
+  const handleLogin = () => {
+    // TODO: replace with API auth once integration lands
+    router.replace("/dashboard");
+  };
+
+  const handleGoogle = () => {
+    // TODO: Google sign-in
+  };
+
+  return (
+    <AuthLayout
+      subHeader="Welcome Back!"
+      description="Sign in to continue managing your subscriptions."
+      footer={
+        <AppText variant="muted">
+          Don&apos;t have an account?{" "}
+          <Link href="/signup" style={[styles.link, { color: colors.primary }]}>
+            Sign up
+          </Link>
+        </AppText>
+      }
+    >
+      <Input
+        icon="mail-outline"
+        placeholder="Email address"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="next"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+      />
+      <Input
+        ref={passwordRef}
+        icon="lock-closed-outline"
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={handleLogin}
+      />
+
+      <Link href="/forgot-password" asChild>
+        <Pressable style={styles.forgot} hitSlop={8}>
+          <AppText variant="muted" color={colors.primary} style={styles.link}>
+            Forgot password?
+          </AppText>
+        </Pressable>
+      </Link>
+
+      <Button
+        title="Log In"
+        icon="arrow-forward"
+        iconPosition="right"
+        variant="solid"
+        color={colors.onPrimary}
+        onPress={handleLogin}
+        style={styles.pill}
+      />
+
+      <View style={styles.divider}>
+        <View style={[styles.line, { backgroundColor: colors.border }]} />
+        <AppText variant="muted">or</AppText>
+        <View style={[styles.line, { backgroundColor: colors.border }]} />
+      </View>
+
+      <Pressable
+        onPress={handleGoogle}
+        accessibilityRole="button"
+        accessibilityLabel="Continue with Google"
+        style={({ pressed }) => [
+          styles.google,
+          styles.pill,
+          { backgroundColor: colors.card, borderColor: colors.border },
+          pressed && { opacity: 0.7 },
+        ]}
+      >
+        <Ionicons name="logo-google" size={18} color="#EA4335" />
+        <AppText variant="body" style={styles.googleLabel}>
+          Continue with Google
+        </AppText>
+      </Pressable>
+    </AuthLayout>
+  );
+};
+
+const styles = StyleSheet.create({
+  link: { fontWeight: "700" },
+  forgot: { alignSelf: "flex-end", marginTop: -spacing.xs },
+  pill: { borderRadius: 999 },
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  line: { flex: 1, height: StyleSheet.hairlineWidth },
+  google: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderWidth: 1,
+  },
+  googleLabel: { fontWeight: "600" },
+});
+
+export default Login;

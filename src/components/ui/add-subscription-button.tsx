@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 import Button from "./button";
-import { colors } from "@/styles/colors";
 
 type Props = Partial<ComponentProps<typeof Button>>;
 

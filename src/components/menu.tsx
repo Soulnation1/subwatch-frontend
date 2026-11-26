@@ -1,3 +1,4 @@
+import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { Link, usePathname, type Href } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -21,26 +22,17 @@ const items: { label: string; href: Href; icon: IconName }[] = [
 
 export default function Menu() {
   const pathname = usePathname();
+  const colors = useColors();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.card }]}>
       {items.map(({ label, href, icon }) => {
         const isActive = pathname === href;
+        const tint = isActive ? colors.primary : colors.textMuted;
         return (
           <Link key={label} href={href} asChild>
             <Pressable style={styles.item}>
-              <Ionicons
-                name={icon}
-                size={22}
-                color={isActive ? "#146746" : "#000123"}
-              />
-              <Text
-                style={{
-                  ...styles.label,
-                  color: isActive ? "#146746" : "#000123",
-                }}
-              >
-                {label}
-              </Text>
+              <Ionicons name={icon} size={22} color={tint} />
+              <Text style={{ ...styles.label, color: tint }}>{label}</Text>
             </Pressable>
           </Link>
         );
@@ -54,7 +46,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-around",
     paddingVertical: 12,
-    backgroundColor: "#fff",
   },
   item: { alignItems: "center", gap: 4, padding: 8 },
   label: { fontSize: 12 },

@@ -1,4 +1,5 @@
-import { colors, spacing } from "@/styles/colors";
+import { spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import type { ReactNode } from "react";
 import { RefreshControl, ScrollView, StyleSheet } from "react-native";
 
@@ -9,6 +10,8 @@ type Props = {
 };
 
 export default function Screen({ children, refreshing = false, onRefresh }: Props) {
+  const colors = useColors();
+
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"

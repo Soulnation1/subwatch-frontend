@@ -1,33 +1,28 @@
 import { Subscription } from '@/feature/home/subscription-row'
-import { StyleSheet, Text, View } from 'react-native'
+import { useColors } from '@/feature/theme/theme-store'
+import { StyleSheet, View } from 'react-native'
+import AppText from './app-text'
 
 const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription }) => {
+  const colors = useColors()
+  const notFound = "Subscription not found"
+  const rows = [
+    { label: "Cost", value: subscription?.cost },
+    { label: "Billing Cycle", value: subscription?.billingCycle },
+    { label: "Category", value: subscription?.category },
+    { label: "Next Renewal Date", value: subscription?.nextRenewalDate },
+  ]
+
   return (
-    <View style={styles.subscriptionDetailsCard}>
-        <View style={styles.subscriptionDetailItem}>
-          <Text>cost</Text>
-          <Text style={styles.subscriptionValue}>
-            {subscription ? subscription.cost : "Subscription not found"}
-          </Text>
+    <View style={[styles.subscriptionDetailsCard, { backgroundColor: colors.card, shadowColor: colors.primary }]}>
+      {rows.map(({ label, value }) => (
+        <View key={label} style={styles.subscriptionDetailItem}>
+          <AppText variant="body">{label}</AppText>
+          <AppText variant="body" style={styles.subscriptionValue}>
+            {value ?? notFound}
+          </AppText>
         </View>
-        <View style={styles.subscriptionDetailItem}>
-          <Text>Billing Cycle</Text>
-          <Text style={styles.subscriptionValue}>
-            {subscription ? subscription.billingCycle : "Subscription not found"}
-          </Text>
-        </View>
-        <View style={styles.subscriptionDetailItem}>
-          <Text>Category</Text>
-          <Text style={styles.subscriptionValue}>
-            {subscription ? subscription.category : "Subscription not found"}
-          </Text>
-        </View>
-        <View style={styles.subscriptionDetailItem}>
-          <Text>Next Renewal Date</Text>
-          <Text style={styles.subscriptionValue}>
-            {subscription ? subscription.nextRenewalDate : "Subscription not found"}
-          </Text>
-        </View>
+      ))}
     </View>
   )
 }
@@ -36,8 +31,6 @@ const styles = StyleSheet.create({
   subscriptionDetailsCard: {
     padding: 10,
     borderRadius: 14,
-    backgroundColor: "#fff",
-    shadowColor: "#92fa8e",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,

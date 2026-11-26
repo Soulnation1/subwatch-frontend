@@ -3,7 +3,8 @@ import Card from "@/components/ui/card";
 import ScreenHeader from "@/components/ui/screen-header";
 import Tabs from "@/components/ui/tabs";
 import { subscriptions } from "@/feature/home/data";
-import { colors, spacing } from "@/styles/colors";
+import { spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -14,6 +15,7 @@ const formatNaira = (amount: number) => `₦${amount.toLocaleString("en-NG")}`;
 
 export default function Analytics() {
   const [period, setPeriod] = useState<Period>("monthly");
+  const colors = useColors();
   const multiplier = period === "yearly" ? 12 : 1;
 
   const { total, categories } = useMemo(() => {
@@ -60,8 +62,13 @@ export default function Analytics() {
             </AppText>
             <AppText variant="body">{formatNaira(amount)}</AppText>
           </View>
-          <View style={styles.track}>
-            <View style={[styles.fill, { width: `${(amount / max) * 100}%` }]} />
+          <View style={[styles.track, { backgroundColor: colors.border }]}>
+            <View
+              style={[
+                styles.fill,
+                { width: `${(amount / max) * 100}%`, backgroundColor: colors.primary },
+              ]}
+            />
           </View>
         </View>
       ))}
@@ -84,8 +91,7 @@ const styles = StyleSheet.create({
   track: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.border,
     overflow: "hidden",
   },
-  fill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  fill: { height: 8, borderRadius: 4 },
 });

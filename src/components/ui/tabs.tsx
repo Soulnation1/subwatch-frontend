@@ -1,18 +1,18 @@
-import { colors, radius, spacing } from "@/styles/colors";
+import { radius, spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export type TabOption<T extends string> = { label: string; value: T };
-
-type Palette = { accent: string; card: string; border: string; text: string; onAccent: string };
 
 type Props<T extends string> = {
   options: TabOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  palette?: Palette;
 };
 
-export default function Tabs<T extends string>({ options, value, onChange, palette }: Props<T>) {
+export default function Tabs<T extends string>({ options, value, onChange }: Props<T>) {
+  const colors = useColors();
+
   return (
     <View style={styles.row} accessibilityRole="tablist">
       {options.map((option) => {
@@ -25,18 +25,17 @@ export default function Tabs<T extends string>({ options, value, onChange, palet
             onPress={() => onChange(option.value)}
             style={[
               styles.tab,
-              selected && styles.selectedTab,
-              palette && {
-                backgroundColor: selected ? palette.accent : palette.card,
-                borderColor: selected ? palette.accent : palette.border,
+              {
+                backgroundColor: selected ? colors.primary : colors.card,
+                borderColor: selected ? colors.primary : colors.border,
               },
             ]}
           >
             <Text
               style={[
                 styles.label,
+                { color: selected ? colors.onPrimary : colors.text },
                 selected && styles.selectedLabel,
-                palette && { color: selected ? palette.onAccent : palette.text },
               ]}
             >
               {option.label}
@@ -56,10 +55,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
   },
-  selectedTab: { backgroundColor: colors.primary, borderColor: colors.primary },
-  label: { fontSize: 15, color: colors.text },
-  selectedLabel: { color: colors.onPrimary, fontWeight: "bold" },
+  label: { fontSize: 15 },
+  selectedLabel: { fontWeight: "bold" },
 });

@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { useEffect } from "react";
 import { StyleSheet, Text } from "react-native";
-import { colors } from "../styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -18,6 +18,7 @@ type Props = {
 const SPLASH_DURATION_MS = 5000;
 
 export default function AnimatedSplash({ onFinish, onLayout }: Props) {
+  const colors = useColors();
   const scale = useSharedValue(0.8);
 
   useEffect(() => {
@@ -34,7 +35,11 @@ export default function AnimatedSplash({ onFinish, onLayout }: Props) {
     <Animated.View
       onLayout={onLayout}
       exiting={FadeOut.duration(400)}
-      style={[StyleSheet.absoluteFill, styles.container]}
+      style={[
+        StyleSheet.absoluteFill,
+        styles.container,
+        { backgroundColor: colors.primary },
+      ]}
     >
       <Animated.View entering={FadeIn.duration(600)} style={logoStyle}>
         <Image
@@ -55,7 +60,6 @@ export default function AnimatedSplash({ onFinish, onLayout }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.primary,
     alignItems: "center",
     justifyContent: "center",
   },

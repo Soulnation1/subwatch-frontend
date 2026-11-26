@@ -1,21 +1,21 @@
-import { LAYOUT_PADDING_X } from "@/components/ui/app-layout";
 import HeaderPlusBackButton from "@/components/ui/header-plus-back-button";
 import Tabs from "@/components/ui/tabs";
 import {
     textScales,
     themes,
-    type TextSize,
     type ThemeName,
 } from "@/feature/theme/themes";
+import { useThemeStore } from "@/feature/theme/theme-store";
 import { router } from "expo-router";
-import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 const themeNames = Object.keys(themes) as ThemeName[];
 
 const ThemeAppearance = () => {
-  const [themeName, setThemeName] = useState<ThemeName>("emerald");
-  const [textSize, setTextSize] = useState<TextSize>("default");
+  const themeName = useThemeStore((s) => s.themeName);
+  const textSize = useThemeStore((s) => s.textSize);
+  const setThemeName = useThemeStore((s) => s.setThemeName);
+  const setTextSize = useThemeStore((s) => s.setTextSize);
   const theme = themes[themeName];
   const scale = textScales[textSize];
 
@@ -28,10 +28,7 @@ const ThemeAppearance = () => {
   ];
 
   return (
-    <ScrollView
-      style={[styles.screen, { backgroundColor: theme.background }]}
-      contentContainerStyle={styles.content}
-    >
+    <ScrollView contentContainerStyle={styles.content}>
       <HeaderPlusBackButton
         title="Theme & Appearance"
         icon="arrow-back"
@@ -99,7 +96,6 @@ const ThemeAppearance = () => {
         Text size
       </Text>
       <Tabs
-        palette={theme}
         options={[
           { label: "Compact", value: "compact" },
           { label: "Default", value: "default" },
@@ -113,8 +109,7 @@ const ThemeAppearance = () => {
 };
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, marginHorizontal: -LAYOUT_PADDING_X },
-  content: { paddingHorizontal: LAYOUT_PADDING_X, paddingBottom: 120 },
+  content: { paddingBottom: 120 },
   heading: { fontWeight: "bold", marginTop: 24, marginBottom: 12 },
   themeRow: { flexDirection: "row", gap: 10 },
   themeCard: { flex: 1, borderRadius: 14, padding: 8, gap: 8, alignItems: "center" },

@@ -4,7 +4,8 @@ import Input from "@/components/ui/input";
 import Screen from "@/components/ui/screen";
 import Select from "@/components/ui/select";
 import universalStyles from "@/styles/shared";
-import { colors, spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
+import { spacing } from "@/styles/colors";
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -22,6 +23,7 @@ const CATEGORIES = [
 type Errors = { name?: string; cost?: string; days?: string };
 
 export default function AddSubscription() {
+  const colors = useColors();
   const [name, setName] = useState("");
   const [cost, setCost] = useState("");
   const [cycle, setCycle] = useState<(typeof BILLING_CYCLES)[number]>("Monthly");

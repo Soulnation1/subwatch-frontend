@@ -1,5 +1,6 @@
 import ScreenHeader from "@/components/ui/screen-header";
-import { colors } from "@/styles/colors";
+import { themes } from "@/feature/theme/themes";
+import { useColors, useThemeStore } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -8,58 +9,43 @@ const handleThemeSelector = () => {
   router.push("/dashboard/theme-appearance");
 };
 
-
 export default function Settings() {
+  const colors = useColors();
+  const themeName = useThemeStore((s) => s.themeName);
+
   return (
     <View>
       <ScreenHeader title="Settings" />
-      <Text style={styles.subtitle}>Make SubWatch yours.</Text>
+      <Text style={[styles.subtitle, { color: colors.textMuted }]}>Make SubWatch yours.</Text>
       <View style={styles.themeSection}>
-        <Text style={styles.sectionTitle}>Appearance</Text>
- <Pressable
-   onPress={handleThemeSelector}
-   style={({ pressed }) => [
-     styles.themeselector,
-     pressed && styles.themeselectorPressed,
-   ]}
- >
-  <View style={styles.themeOptions}>
-        <View style={styles.themeOptionMain}>
-
-       <View> <Text style={styles.themeOptionTitle}>
-        Theme & appearance
-       </Text>
-       <Text style={styles.themeOptionDescription}>
-        Emerald.Colors and size
-       </Text></View>
-
-       <View>
-        <Text style={styles.themeOptionIcon}>
-          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
-        </Text>
-       </View>
-       </View>
-
-      </View>
-
- </Pressable>
-
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
+        <Pressable
+          onPress={handleThemeSelector}
+          style={({ pressed }) => [styles.themeselector, pressed && styles.themeselectorPressed]}
+        >
+          <View style={[styles.themeOptions, { borderColor: colors.border, backgroundColor: colors.card }]}>
+            <View style={styles.themeOptionMain}>
+              <View>
+                <Text style={[styles.themeOptionTitle, { color: colors.text }]}>
+                  Theme & appearance
+                </Text>
+                <Text style={[styles.themeOptionDescription, { color: colors.textMuted }]}>
+                  {themes[themeName].label}. Colors and size
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+            </View>
+          </View>
+        </Pressable>
       </View>
     </View>
   );
 }
 
-
-
-
-
-
-
 const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     marginTop: 4,
-    color: colors.textMuted,
   },
   sectionTitle: {
     fontSize: 18,
@@ -71,41 +57,28 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   themeOptionMain: {
-    display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "center",
   },
-
   themeOptions: {
-   
-    justifyContent: "space-between",
     marginVertical: 8,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: 15,
     padding: 14,
-    paddingTop:22,
-    paddingBottom:22
+    paddingVertical: 22,
   },
   themeOptionTitle: {
     fontWeight: "bold",
-   
   },
   themeOptionDescription: {
-    color: colors.textMuted,
     fontSize: 12,
-    paddingTop:8,
-  },
-  themeOptionIcon: {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
+    paddingTop: 8,
   },
   themeselector: {
     marginVertical: 8,
   },
   themeselectorPressed: {
     opacity: 0.7,
-    color: colors.primary,
   },
 });

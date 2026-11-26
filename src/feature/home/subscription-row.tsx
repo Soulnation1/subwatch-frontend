@@ -1,5 +1,6 @@
 import AppText from "@/components/ui/app-text";
-import { colors, spacing } from "@/styles/colors";
+import { spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -20,9 +21,13 @@ type Props = { subscription: Subscription; showDivider?: boolean; onPress?: () =
 
 export default function SubscriptionRow({ subscription, showDivider, onPress }: Props) {
   const { name, cost, daysLeft, icon, color, billingCycle } = subscription;
+  const colors = useColors();
 
   return (
-    <Pressable onPress={onPress} style={[styles.row, showDivider && styles.divider]}>
+    <Pressable
+      onPress={onPress}
+      style={[styles.row, showDivider && [styles.divider, { borderBottomColor: colors.border }]]}
+    >
       <View style={[styles.logo, { backgroundColor: color }]}>
         <Ionicons name={icon} size={24} color="#fff" />
       </View>
@@ -45,7 +50,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: 14,
   },
-  divider: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  divider: { borderBottomWidth: 1 },
   logo: {
     width: 52,
     height: 52,

@@ -1,0 +1,85 @@
+import { spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
+import type { ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AppText from "./app-text";
+
+export type AuthLayoutProps = {
+  subHeader: string;
+  children: ReactNode;
+  description?: string;
+  footer?: ReactNode;
+};
+
+const AuthLayout = ({ subHeader, children, description, footer }: AuthLayoutProps) => {
+  const colors = useColors();
+  const { top, bottom } = useSafeAreaInsets();
+
+  return (
+    <KeyboardAvoidingView
+      style={[styles.flex, { backgroundColor: colors.screen }]}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <View
+        pointerEvents="none"
+        style={[styles.blob, styles.blobTop, { backgroundColor: colors.primary }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.blob, styles.blobBottom, { backgroundColor: colors.primary }]}
+      />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingTop: top + spacing.xl, paddingBottom: bottom + spacing.lg },
+        ]}
+      >
+        <AppText variant="brand" color={colors.primary} style={styles.brand}>
+          subwatch.
+        </AppText>
+        <AppText variant="heading" style={styles.heading}>
+          {subHeader}
+        </AppText>
+        {description && (
+          <AppText variant="body" color={colors.textMuted} style={styles.description}>
+            {description}
+          </AppText>
+        )}
+
+        <View style={styles.body}>{children}</View>
+
+        {footer && <View style={styles.footer}>{footer}</View>}
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+};
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  content: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.lg,
+  },
+  brand: { marginBottom: spacing.xl },
+  heading: { fontSize: 32, marginBottom: spacing.sm },
+  description: { lineHeight: 22 },
+  body: { marginTop: spacing.lg, gap: spacing.md },
+  footer: {
+    marginTop: "auto",
+    paddingTop: spacing.lg,
+    alignItems: "center",
+  },
+  blob: {
+    position: "absolute",
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    opacity: 0.08,
+  },
+  blobTop: { top: -90, right: -90 },
+  blobBottom: { bottom: -110, left: -110 },
+});
+
+export default AuthLayout;

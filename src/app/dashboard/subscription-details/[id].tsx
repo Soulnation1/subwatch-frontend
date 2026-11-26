@@ -1,7 +1,7 @@
 import Button from "@/components/ui/button";
 import SubscriptionDetailsCard from "@/components/ui/subscription-details-card";
 import { subscriptions } from "@/feature/home/data";
-import { colors } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
@@ -9,6 +9,7 @@ import { StyleSheet, Text, View } from "react-native";
 const SubscriptionDetails = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const subscription = subscriptions.find((item) => item.id === id);
+  const colors = useColors();
 
   return (
     <View style={styles.detailsContainer}>
@@ -19,7 +20,7 @@ const SubscriptionDetails = () => {
                 icon="arrow-back"
                 onPress={() => router.back()}
               />
-              <Text style={styles.subscriptionDetailsTitle}>
+              <Text style={[styles.subscriptionDetailsTitle, { color: colors.text }]}>
                 Subscription Details
               </Text>
           </View>
@@ -39,7 +40,7 @@ const SubscriptionDetails = () => {
     <Ionicons name={subscription.icon} size={24} color="#fff" />
   </View>
 ) : null}
-      <Text style={styles.subscriptionName}>
+      <Text style={[styles.subscriptionName, { color: colors.text }]}>
         {subscription ? subscription.name : "Subscription not found"}
       </Text>
       {subscription ? (

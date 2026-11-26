@@ -7,13 +7,14 @@ import { subscriptions } from "@/feature/home/data";
 import PaymentMetricsCard from "@/feature/home/payment-metrics";
 import SubscriptionRow from "@/feature/home/subscription-row";
 import SummaryCard from "@/feature/home/summary-card";
-import { colors } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import universalStyles from "@/styles/shared";
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 export default function Dashboard() {
+  const colors = useColors();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(() => {

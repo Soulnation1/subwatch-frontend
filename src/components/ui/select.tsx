@@ -1,4 +1,5 @@
-import { colors, radius, spacing } from "@/styles/colors";
+import { radius, spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
@@ -20,6 +21,7 @@ export default function Select<T extends string>({
   error,
 }: Props<T>) {
   const [open, setOpen] = useState(false);
+  const colors = useColors();
 
   return (
     <View style={styles.field}>
@@ -32,7 +34,11 @@ export default function Select<T extends string>({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => setOpen(true)}
-        style={[styles.trigger, error ? styles.error : null]}
+        style={[
+          styles.trigger,
+          { backgroundColor: colors.card, borderColor: colors.border },
+          error ? { borderColor: colors.danger } : null,
+        ]}
       >
         <AppText>{value}</AppText>
         <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
@@ -50,7 +56,7 @@ export default function Select<T extends string>({
         onRequestClose={() => setOpen(false)}
       >
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
-          <View style={styles.sheet}>
+          <View style={[styles.sheet, { backgroundColor: colors.card }]}>
             {options.map((option) => (
               <Pressable
                 key={option}
@@ -80,14 +86,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,
   },
-  error: { borderColor: colors.danger },
   backdrop: {
     flex: 1,
     justifyContent: "center",
@@ -95,7 +98,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.4)",
   },
   sheet: {
-    backgroundColor: colors.card,
     borderRadius: radius.md,
     paddingVertical: spacing.sm,
   },

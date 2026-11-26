@@ -1,21 +1,23 @@
-import { colors, radius, spacing } from "@/styles/colors";
+import { radius, spacing } from "@/styles/colors";
+import { useColors } from "@/feature/theme/theme-store";
 import { StyleSheet, View, type ViewProps } from "react-native";
 
 type Props = ViewProps & { variant?: "default" | "primary" };
 
 export default function Card({ variant = "default", style, ...rest }: Props) {
-  return <View style={[styles.base, styles[variant], style]} {...rest} />;
+  const colors = useColors();
+  const themed =
+    variant === "primary"
+      ? { backgroundColor: colors.primary }
+      : { backgroundColor: colors.card, borderColor: colors.border };
+
+  return <View style={[styles.base, styles[variant], themed, style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({
   base: { borderRadius: radius.md, padding: spacing.md },
-  default: {
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
+  default: { borderWidth: 1 },
   primary: {
-    backgroundColor: colors.primary,
     borderRadius: radius.lg,
     padding: spacing.lg,
   },

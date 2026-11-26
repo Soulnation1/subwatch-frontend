@@ -1,6 +1,7 @@
 import React from 'react'
 import { Pressable, Text, View, StyleSheet } from 'react-native'
-import { colors, radius } from '@/styles/colors'
+import { radius } from '@/styles/colors'
+import { useColors } from '@/feature/theme/theme-store'
 
 export type ScreenHeaderProps = {
   title: string
@@ -15,15 +16,16 @@ export type ScreenHeaderProps = {
 
 
 const ScreenHeader = ({ title,icon, Button }: ScreenHeaderProps) => {
+  const colors = useColors()
   return (
    <View style={styles.header}>
-<Text style={styles.title}>{title}</Text>
+<Text style={[styles.title, { color: colors.text }]}>{title}</Text>
 {Button && (
   <Pressable
     onPress={Button.onPress}
     accessibilityRole="button"
     accessibilityLabel={Button.title}
-    style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+    style={({ pressed }) => [styles.button, { backgroundColor: colors.primary }, pressed && styles.pressed]}
   >
     <Text style={[styles.buttonLabel, { color: Button.color ?? colors.onPrimary }]}>
     {Button.icon}
@@ -56,7 +58,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
   },
   buttonLabel: { fontSize: 16, fontWeight: "600" },
   pressed: { opacity: 0.7 },
