@@ -24,7 +24,7 @@ export default function Button({
   color = colors.primary,
   accessibilityLabel = title,
 }: Props) {
-  const tint = variant === "solid" ? colors.onPrimary : colors.primary;
+  const tint = variant === "solid" || !title ? colors.onPrimary : colors.primary;
   const iconEl = icon ? <Ionicons name={icon} size={18} color={tint} /> : null;
 
   return (

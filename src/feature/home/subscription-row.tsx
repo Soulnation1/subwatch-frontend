@@ -1,24 +1,28 @@
 import AppText from "@/components/ui/app-text";
 import { colors, spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 export type Subscription = {
   id: string;
   name: string;
-  price: string;
+  cost: string;
   daysLeft: number;
   icon: keyof typeof Ionicons.glyphMap;
   color: string;
+  status: "active" | "inactive";
+  billingCycle: "Monthly" | "Yearly";
+  category: string;
+  nextRenewalDate: string;
 };
 
-type Props = { subscription: Subscription; showDivider?: boolean };
+type Props = { subscription: Subscription; showDivider?: boolean; onPress?: () => void };
 
-export default function SubscriptionRow({ subscription, showDivider }: Props) {
-  const { name, price, daysLeft, icon, color } = subscription;
+export default function SubscriptionRow({ subscription, showDivider, onPress }: Props) {
+  const { name, cost, daysLeft, icon, color, billingCycle } = subscription;
 
   return (
-    <View style={[styles.row, showDivider && styles.divider]}>
+    <Pressable onPress={onPress} style={[styles.row, showDivider && styles.divider]}>
       <View style={[styles.logo, { backgroundColor: color }]}>
         <Ionicons name={icon} size={24} color="#fff" />
       </View>
@@ -27,10 +31,10 @@ export default function SubscriptionRow({ subscription, showDivider }: Props) {
         <AppText variant="muted">Renews in {daysLeft} days</AppText>
       </View>
       <View style={styles.price}>
-        <AppText variant="title">{price}</AppText>
+        <AppText variant="title">{cost}</AppText>
         <AppText variant="muted">/mo</AppText>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

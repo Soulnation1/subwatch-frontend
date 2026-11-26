@@ -4,7 +4,7 @@ import Input from "@/components/ui/input";
 import Screen from "@/components/ui/screen";
 import Select from "@/components/ui/select";
 import universalStyles from "@/styles/shared";
-import { spacing } from "@/styles/colors";
+import { colors, spacing } from "@/styles/colors";
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -98,6 +98,7 @@ export default function AddSubscription() {
         <Button
           variant="solid"
           title="Save subscription"
+          color={colors.onPrimary}
           onPress={onSubmit}
           style={styles.save}
         />

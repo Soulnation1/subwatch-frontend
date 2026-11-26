@@ -21,6 +21,12 @@ export default function Dashboard() {
     setTimeout(() => setRefreshing(false), 2000);
   }, []);
 
+  const handleSubscriptionDetails = (subscriptionId: string) => {
+  router.push({
+    pathname: "/dashboard/subscription-details/[id]",
+    params: { id: subscriptionId },
+  });
+};
   return (
     <Screen refreshing={refreshing} onRefresh={onRefresh}>
       <AppText variant="brand">
@@ -46,11 +52,14 @@ export default function Dashboard() {
           actionHref="/dashboard/subscriptions"
         />
         <Card>
-          {subscriptions.map((subscription, index) => (
+          {subscriptions.slice(0, 3).map((subscription, index) => (
             <SubscriptionRow
               key={subscription.id}
               subscription={subscription}
-              showDivider={index < subscriptions.length - 1}
+              showDivider={index < subscriptions.slice(0, 3).length - 1}
+                                  onPress={() => handleSubscriptionDetails(subscription.id)}
+
+              
             />
           ))}
         </Card>
