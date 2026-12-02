@@ -1,46 +1,63 @@
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+import { useSessionStore } from "@/feature/auth/session-store";
+
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, "");
+
+export type ApiErrorDetail = { path: (string | number)[]; message: string };
 
 export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
-    public code?: string,
-    public details?: { instancePath?: string; message?: string }[],
+    public details?: ApiErrorDetail[],
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-export async function api<T>(
+// The backend wraps every response as { success, message, data? } and
+// failures as { success: false, message, errors? }.
+type ApiEnvelope<T> = {
+  success: boolean;
+  message?: string;
+  data?: T;
+  errors?: ApiErrorDetail[];
+};
+
+export async function api<T = undefined>(
   path: string,
-  options: { method?: string; body?: unknown } = {},
+  options: { method?: string; body?: unknown; auth?: boolean } = {},
 ): Promise<T> {
   if (!BASE_URL) throw new ApiError("API URL is not configured", 0);
+
+  const token = useSessionStore.getState().accessToken;
+  const headers: Record<string, string> = {};
+  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (options.auth !== false && token) headers.Authorization = `Bearer ${token}`;
 
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? "GET",
-      headers: options.body ? { "Content-Type": "application/json" } : undefined,
-      body: options.body ? JSON.stringify(options.body) : undefined,
-      credentials: "include",
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
     throw new ApiError("Can't reach the server. Check your connection.", 0);
   }
 
-  const data = await response.json().catch(() => null);
+  const payload: ApiEnvelope<T> | null = await response.json().catch(() => null);
 
   if (!response.ok) {
-    const err = data?.error ?? data;
+    // An expired or invalid token means the session is over.
+    if (response.status === 401 && token) useSessionStore.getState().clearSession();
+
     throw new ApiError(
-      err?.message ?? "Something went wrong. Please try again.",
+      payload?.message ?? "Something went wrong. Please try again.",
       response.status,
-      err?.code,
-      err?.details,
+      payload?.errors,
     );
   }
 
-  return data as T;
+  return payload?.data as T;
 }
