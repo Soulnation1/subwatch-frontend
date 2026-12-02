@@ -1,6 +1,6 @@
 import React from 'react'
 import { Pressable, Text, View, StyleSheet } from 'react-native'
-import { radius } from '@/styles/colors'
+import { radius, spacing } from '@/styles/colors'
 import { useColors } from '@/feature/theme/theme-store'
 
 export type ScreenHeaderProps = {
@@ -45,7 +45,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    // Same gap below the title on every screen (matches the dashboard).
+    marginBottom: 12 + spacing.md,
   },
   title: {
     fontSize: 28,

@@ -1,8 +1,11 @@
 import AppText from "@/components/ui/app-text";
 import Card from "@/components/ui/card";
+import EmptyState from "@/components/ui/empty-state";
+import ErrorState from "@/components/ui/error-state";
+import Loader from "@/components/ui/loader";
 import ScreenHeader from "@/components/ui/screen-header";
 import Tabs from "@/components/ui/tabs";
-import { subscriptions } from "@/feature/home/data";
+import { useDashboard } from "@/feature/dashboard/use-dashboard";
 import { spacing } from "@/styles/colors";
 import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import { useColors } from "@/feature/theme/theme-store";
@@ -11,24 +14,23 @@ import { StyleSheet, View } from "react-native";
 
 export type Period = "monthly" | "yearly";
 
-const parseCost = (cost: string) => Number(cost.replace(/[^0-9.]/g, "")) || 0;
-
 export default function Analytics() {
   const [period, setPeriod] = useState<Period>("monthly");
   const colors = useColors();
   const formatMoney = useCurrencyFormatter();
+  const { data, isPending, isError, error, refetch } = useDashboard();
   const multiplier = period === "yearly" ? 12 : 1;
 
-  const { total, categories } = useMemo(() => {
-    const byCategory = new Map<string, number>();
-    for (const { category, cost } of subscriptions) {
-      byCategory.set(category, (byCategory.get(category) ?? 0) + parseCost(cost) * multiplier);
-    }
-    const categories = [...byCategory.entries()]
-      .map(([name, amount]) => ({ name, amount }))
-      .sort((a, b) => b.amount - a.amount);
-    return { total: categories.reduce((sum, c) => sum + c.amount, 0), categories };
-  }, [multiplier]);
+  // The backend reports monthly amounts already converted to the user's currency.
+  const categories = useMemo(
+    () =>
+      (data?.spendingByCategory ?? [])
+        .map(({ category, amount }) => ({ name: category, amount: amount * multiplier }))
+        .sort((a, b) => b.amount - a.amount),
+    [data, multiplier],
+  );
+  const total = (data?.monthlySpend ?? 0) * multiplier;
+  const currency = data?.user.currency;
 
   const max = categories[0]?.amount ?? 1;
 
@@ -44,24 +46,33 @@ export default function Analytics() {
         onChange={setPeriod}
       />
 
+      {isPending ? (
+        <Loader label="Loading analytics" style={styles.state} />
+      ) : isError ? (
+        <ErrorState message={error.message} onRetry={refetch} />
+      ) : (
+        <>
       <Card style={styles.totalCard}>
         <AppText variant="eyebrow">Total {period} cost</AppText>
         <AppText variant="brand" style={styles.total}>
-          {formatMoney(total)}
+          {formatMoney(total, currency)}
         </AppText>
-        <AppText variant="muted">Across {subscriptions.length} subscriptions</AppText>
+        <AppText variant="muted">
+          Across {data.activeSubscriptions} active {data.activeSubscriptions === 1 ? "subscription" : "subscriptions"}
+        </AppText>
       </Card>
 
       <AppText variant="title" style={styles.sectionTitle}>
         Spending by category
       </AppText>
+      {categories.length === 0 && <EmptyState message="No spending to show yet" />}
       {categories.map(({ name, amount }) => (
         <View key={name} style={styles.categoryRow}>
           <View style={styles.categoryHeader}>
             <AppText variant="body" style={styles.categoryName}>
               {name}
             </AppText>
-            <AppText variant="body">{formatMoney(amount)}</AppText>
+            <AppText variant="body">{formatMoney(amount, currency)}</AppText>
           </View>
           <View style={[styles.track, { backgroundColor: colors.border }]}>
             <View
@@ -73,11 +84,14 @@ export default function Analytics() {
           </View>
         </View>
       ))}
+        </>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  state: { marginTop: spacing.xl },
   totalCard: {
     alignItems: "center",
     gap: spacing.sm,

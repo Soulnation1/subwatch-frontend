@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: subwatch-web
+    runtime: static
+    buildCommand: npm ci && npx expo export --platform web
+    staticPublishPath: dist
+    envVars:
+      - key: EXPO_PUBLIC_API_URL
+        value: https://subwatch-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

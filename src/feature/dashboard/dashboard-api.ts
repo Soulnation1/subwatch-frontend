@@ -1,0 +1,32 @@
+import { api } from "@/lib/api";
+import type { BillingCycle } from "@/feature/subscriptions/types";
+
+export type DashboardData = {
+  user: { id: string; fullName: string; currency: string };
+  totalSubscriptions: number;
+  activeSubscriptions: number;
+  pausedSubscriptions: number;
+  cancelledSubscriptions: number;
+  activePlans: {
+    id: string;
+    name: string;
+    amount: number;
+    currency: string;
+    billingCycle: BillingCycle;
+    category: string;
+    nextBillingDate: string;
+  }[];
+  monthlySpend: number;
+  nextPayment: { date: string; daysRemaining: number } | null;
+  upcomingPayments: {
+    id: string;
+    name: string;
+    amount: number;
+    currency: string;
+    date: string;
+    daysRemaining: number;
+  }[];
+  spendingByCategory: { category: string; amount: number }[];
+};
+
+export const getDashboard = () => api<DashboardData>("/api/dashboard");

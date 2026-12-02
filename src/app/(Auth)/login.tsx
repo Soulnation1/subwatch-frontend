@@ -2,9 +2,12 @@ import AppText from "@/components/ui/app-text";
 import AuthLayout from "@/components/ui/auth-layout";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import { toast } from "@/components/ui/toast";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { loginSchema, type LoginValues } from "@/feature/auth/schemas";
+import { useLogin } from "@/feature/auth/use-auth";
 import { useColors } from "@/feature/theme/theme-store";
+import { ApiError } from "@/lib/api";
 import { spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,26 +22,36 @@ const Login = () => {
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     mode: "onTouched",
     defaultValues: { email: "", password: "" },
   });
 
-  const onLogin = async (values: LoginValues) => {
-  
-    void values;
-    useAccountStore.getState().markHasAccount();
-    router.replace("/dashboard");
+  const login = useLogin();
+
+  const onLogin = (values: LoginValues) =>
+    login.mutate(values, {
+      onSuccess: () => {
+        useAccountStore.getState().markHasAccount();
+        router.replace("/dashboard");
+      },
+      onError: (e) =>
+        toast.error(
+          e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
+        ),
+    });
+  const submit = () => {
+    if (!login.isPending) handleSubmit(onLogin)();
   };
-  const submit = () => handleSubmit(onLogin)();
 
   const handleGoogle = () => {
   };
 
   return (
     <AuthLayout
+      loading={login.isPending}
       subHeader="Welcome Back!"
       description="Sign in to continue managing your subscriptions."
       footer={
@@ -107,7 +120,7 @@ const Login = () => {
         variant="solid"
         color={colors.onPrimary}
         onPress={submit}
-        disabled={isSubmitting}
+        disabled={login.isPending}
         style={styles.pill}
       />
 

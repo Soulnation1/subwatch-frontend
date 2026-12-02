@@ -1,11 +1,15 @@
 import Card from "@/components/ui/card";
+import EmptyState from "@/components/ui/empty-state";
+import ErrorState from "@/components/ui/error-state";
+import Loader from "@/components/ui/loader";
 import ScreenHeader from "@/components/ui/screen-header";
-import { subscriptions } from "@/feature/home/data";
 import SubscriptionRow from "@/feature/home/subscription-row";
+import { useSubscriptions } from "@/feature/subscriptions/use-subscriptions";
 import { useColors } from "@/feature/theme/theme-store";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+
 
 const handleSubscriptionDetails = (subscriptionId: string) => {
   router.replace({
@@ -16,6 +20,8 @@ const handleSubscriptionDetails = (subscriptionId: string) => {
 
 export default function Subscriptions() {
   const colors = useColors();
+  const { data: subscriptions, isPending, isError, error, refetch } = useSubscriptions();
+  const activeCount = subscriptions?.filter((item) => item.status === "ACTIVE").length ?? 0;
 
   return (
     <View style={styles.container}>
@@ -25,17 +31,31 @@ export default function Subscriptions() {
         onPress: () => router.push("/add-subscription"),
         color: colors.onPrimary
       }} />
-      <Text style={[styles.count, { color: colors.primary }]}>5 active subscriptions</Text>
-      <Card>
-                {subscriptions.slice(0, 5).map((subscription, index) => (
-                  <SubscriptionRow
-                    key={subscription.id}
-                    subscription={subscription}
-                    showDivider={index < subscriptions.slice(0, 5).length - 1}
-                    onPress={() => handleSubscriptionDetails(subscription.id)}
-                  />
-                ))}
-              </Card>
+      {isPending ? (
+        <Loader label="Loading subscriptions" />
+      ) : isError ? (
+        <ErrorState message={error.message} onRetry={refetch} />
+      ) : (
+        <>
+          <Text style={[styles.count, { color: colors.primary }]}>
+            {activeCount} active {activeCount === 1 ? "subscription" : "subscriptions"}
+          </Text>
+          <Card>
+            {subscriptions.length === 0 ? (
+              <EmptyState message="You haven't added any subscriptions yet" />
+            ) : (
+              subscriptions.map((subscription, index) => (
+                <SubscriptionRow
+                  key={subscription.id}
+                  subscription={subscription}
+                  showDivider={index < subscriptions.length - 1}
+                  onPress={() => handleSubscriptionDetails(subscription.id)}
+                />
+              ))
+            )}
+          </Card>
+        </>
+      )}
     </View>
   );
 }
@@ -46,6 +66,7 @@ export default function Subscriptions() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   count: {
-    fontSize: 14,
+    fontSize: 16,
+    marginBottom: 12,
   },
 });

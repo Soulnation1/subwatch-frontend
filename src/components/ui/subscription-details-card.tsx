@@ -1,4 +1,5 @@
-import { Subscription } from '@/feature/home/subscription-row'
+import type { Subscription } from '@/feature/subscriptions/types'
+import { BILLING_CYCLE_LABELS, formatDate } from '@/feature/subscriptions/helpers'
 import { useCurrencyFormatter } from '@/feature/preferences/preferences-store'
 import { useColors } from '@/feature/theme/theme-store'
 import { StyleSheet, View } from 'react-native'
@@ -7,12 +8,11 @@ import AppText from './app-text'
 const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription }) => {
   const colors = useColors()
   const formatMoney = useCurrencyFormatter()
-  const notFound = "Subscription not found"
   const rows = [
-    { label: "Cost", value: subscription && formatMoney(subscription.cost) },
-    { label: "Billing Cycle", value: subscription?.billingCycle },
-    { label: "Category", value: subscription?.category },
-    { label: "Next Renewal Date", value: subscription?.nextRenewalDate },
+    { label: "Cost", value: formatMoney(subscription.amount, subscription.currency) },
+    { label: "Billing Cycle", value: BILLING_CYCLE_LABELS[subscription.billingCycle] },
+    { label: "Category", value: subscription.category },
+    { label: "Next Renewal Date", value: formatDate(subscription.nextBillingDate) },
   ]
 
   return (
@@ -21,7 +21,7 @@ const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription 
         <View key={label} style={styles.subscriptionDetailItem}>
           <AppText variant="body">{label}</AppText>
           <AppText variant="body" style={styles.subscriptionValue}>
-            {value ?? notFound}
+            {value}
           </AppText>
         </View>
       ))}

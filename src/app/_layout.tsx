@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import AnimatedSplash from "@/components/animated-splash";
 import Toast from "@/components/ui/toast";
 import { useAccountStore } from "@/feature/onboarding/account-store";
+import { useSessionStore } from "@/feature/auth/session-store";
 import { useStoreHydrated, useThemeHydrated, useThemeStore } from "@/feature/theme/theme-store";
 import { queryClient } from "@/lib/query-client";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -17,6 +18,8 @@ export default function RootLayout() {
   const [splashDone, setSplashDone] = useState(false);
   const hydrated = useThemeHydrated();
   const accountHydrated = useStoreHydrated(useAccountStore);
+  const sessionHydrated = useStoreHydrated(useSessionStore);
+  const isSignedIn = useSessionStore((s) => !!s.accessToken);
   const themeName = useThemeStore((s) => s.themeName);
 
   useEffect(() => {
@@ -26,12 +29,17 @@ export default function RootLayout() {
   const handleFinish = useCallback(() => setSplashDone(true), []);
   const handleLayout = useCallback(() => SplashScreen.hide(), []);
 
-  if (!ready || !hydrated || !accountHydrated) return null;
+  if (!ready || !hydrated || !accountHydrated || !sessionHydrated) return null;
 
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style={themeName === "midnight" ? "light" : "dark"} />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={isSignedIn}>
+          <Stack.Screen name="dashboard" />
+          <Stack.Screen name="add-subscription" />
+        </Stack.Protected>
+      </Stack>
       <Toast />
       {!splashDone && (
         <AnimatedSplash onFinish={handleFinish} onLayout={handleLayout} />

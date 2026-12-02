@@ -2,9 +2,13 @@ import AppText from "@/components/ui/app-text";
 import Button from "@/components/ui/button";
 import ScreenHeader from "@/components/ui/screen-header";
 import Select from "@/components/ui/select";
-import { currencies, usePreferencesStore } from "@/feature/preferences/preferences-store";
+import { toast } from "@/components/ui/toast";
+import { logout } from "@/feature/auth/use-auth";
+import { currencies, usePreferencesStore, type Currency } from "@/feature/preferences/preferences-store";
+import { useUpdateSettings } from "@/feature/settings/use-settings";
 import { themes } from "@/feature/theme/themes";
 import { useColors, useThemeStore } from "@/feature/theme/theme-store";
+import { ApiError } from "@/lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -14,6 +18,7 @@ const handleThemeSelector = () => {
 };
 
 const handleLogout = () => {
+  logout();
   router.replace("/login");
 };
 
@@ -24,11 +29,28 @@ export default function Settings() {
   const setCurrency = usePreferencesStore((s) => s.setCurrency);
   const renewalReminders = usePreferencesStore((s) => s.renewalReminders);
   const setRenewalReminders = usePreferencesStore((s) => s.setRenewalReminders);
+  const updateSettings = useUpdateSettings();
+
+  const handleCurrencyChange = (next: Currency) => {
+    const previous = currency;
+    setCurrency(next);
+    updateSettings.mutate(
+      { currency: next },
+      {
+        onError: (e) => {
+          setCurrency(previous);
+          toast.error(
+            e instanceof ApiError ? e.message : "Couldn't update your currency. Please try again.",
+          );
+        },
+      },
+    );
+  };
 
   return (
     <View>
       <ScreenHeader title="Settings" />
-      <Text style={[styles.subtitle, { color: colors.textMuted }]}>Make SubWatch yours.</Text>
+     
       <View style={styles.themeSection}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
         <Pressable
@@ -37,13 +59,16 @@ export default function Settings() {
         >
           <View style={[styles.themeOptions, { borderColor: colors.border, backgroundColor: colors.card }]}>
             <View style={styles.themeOptionMain}>
-              <View>
-                <Text style={[styles.themeOptionTitle, { color: colors.text }]}>
+              <View style={styles.themeTextPlusIcon}>
+                <Ionicons name="color-palette-outline" size={18} color={colors.text} />
+                <View style={styles.themeText}>
+                  <Text style={[styles.themeOptionTitle, { color: colors.text }]}>
                   Theme & appearance
                 </Text>
                 <Text style={[styles.themeOptionDescription, { color: colors.textMuted }]}>
                   {themes[themeName].label}. Colors and size
                 </Text>
+                </View>
               </View>
               <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
             </View>
@@ -57,7 +82,7 @@ export default function Settings() {
             label="Display currency"
             value={currency}
             options={currencies}
-            onChange={setCurrency}
+            onChange={handleCurrencyChange}
           />
           <Pressable
             accessibilityRole="checkbox"
@@ -74,7 +99,7 @@ export default function Settings() {
           </Pressable>
         </View>
         <AppText variant="muted" style={styles.note}>
-          Preview only: currency changes symbols without conversion. Notifications are not connected.
+          Your dashboard totals are converted into this currency.
         </AppText>
       </View>
       <Button
@@ -91,7 +116,6 @@ export default function Settings() {
 const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
-    marginTop: 4,
   },
   sectionTitle: {
     fontSize: 18,
@@ -145,5 +169,15 @@ const styles = StyleSheet.create({
   },
   themeselectorPressed: {
     opacity: 0.7,
+  },
+  themeText: {
+   display: "flex",
+   alignItems: "center",
+  },
+  themeTextPlusIcon: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
 });

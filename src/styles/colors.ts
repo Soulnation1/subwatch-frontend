@@ -10,6 +10,7 @@ export const colors = {
     screen: "#F7F9F8",
     card: "#FFFFFF",
     border: "#E1E7E3",
+    subHeader:"#19abee"
 };
 
 

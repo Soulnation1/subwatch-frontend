@@ -4,9 +4,9 @@ import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import { useColors } from "@/feature/theme/theme-store";
 import { StyleSheet, View } from "react-native";
 
-type Props = { amount: string; count: number; yearly: string };
+type Props = { amount: number; currency: string; count: number; yearly: number };
 
-export default function SummaryCard({ amount, count, yearly }: Props) {
+export default function SummaryCard({ amount, currency, count, yearly }: Props) {
   const colors = useColors();
   const formatMoney = useCurrencyFormatter();
   return (
@@ -14,10 +14,10 @@ export default function SummaryCard({ amount, count, yearly }: Props) {
       <AppText variant="eyebrow" color={colors.onPrimary}>
         Monthly spending
       </AppText>
-      <AppText style={styles.amount} color={colors.onPrimary}>{formatMoney(amount)}</AppText>
+      <AppText style={styles.amount} color={colors.onPrimary}>{formatMoney(amount, currency)}</AppText>
       <View>
         <AppText color={colors.onPrimary}>
-          Across {count} subscriptions · {formatMoney(yearly)}/year
+          Across {count} {count === 1 ? "subscription" : "subscriptions"} · {formatMoney(yearly, currency)}/year
         </AppText>
       </View>
     </Card>

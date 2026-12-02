@@ -1,27 +1,22 @@
 import AppText from "@/components/ui/app-text";
 import { spacing } from "@/styles/colors";
 import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
+import {
+  BILLING_CYCLE_SUFFIX,
+  daysUntil,
+  getSubscriptionVisual,
+  renewalLabel,
+} from "@/feature/subscriptions/helpers";
+import type { Subscription } from "@/feature/subscriptions/types";
 import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
 
-export type Subscription = {
-  id: string;
-  name: string;
-  cost: string;
-  daysLeft: number;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
-  status: "active" | "inactive";
-  billingCycle: "Monthly" | "Yearly";
-  category: string;
-  nextRenewalDate: string;
-};
-
 type Props = { subscription: Subscription; showDivider?: boolean; onPress?: () => void };
 
 export default function SubscriptionRow({ subscription, showDivider, onPress }: Props) {
-  const { name, cost, daysLeft, icon, color, billingCycle } = subscription;
+  const { name, amount, currency, billingCycle, category, nextBillingDate } = subscription;
+  const { icon, color } = getSubscriptionVisual(name, category);
   const colors = useColors();
   const formatMoney = useCurrencyFormatter();
 
@@ -35,11 +30,11 @@ export default function SubscriptionRow({ subscription, showDivider, onPress }: 
       </View>
       <View style={styles.info}>
         <AppText variant="title">{name}</AppText>
-        <AppText variant="muted">Renews in {daysLeft} days</AppText>
+        <AppText variant="muted">{renewalLabel(daysUntil(nextBillingDate))}</AppText>
       </View>
       <View style={styles.price}>
-        <AppText variant="title">{formatMoney(cost)}</AppText>
-        <AppText variant="muted">/mo</AppText>
+        <AppText variant="title">{formatMoney(amount, currency)}</AppText>
+        <AppText variant="muted">{BILLING_CYCLE_SUFFIX[billingCycle]}</AppText>
       </View>
     </Pressable>
   );
