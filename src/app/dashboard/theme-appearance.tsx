@@ -27,13 +27,17 @@ const ThemeAppearance = () => {
     { label: "Secondary text", value: theme.textSecondary },
   ];
 
+  const handleBackButton = () => {
+    router.push("/dashboard/settings");
+  };
+
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <HeaderPlusBackButton
         title="Theme & Appearance"
         icon="arrow-back"
         buttonTitle="Back"
-        buttonOnPress={() => router.back()}
+        buttonOnPress={handleBackButton}
       />
 
       <Text style={[styles.heading, { color: theme.text, fontSize: 20 * scale }]}>

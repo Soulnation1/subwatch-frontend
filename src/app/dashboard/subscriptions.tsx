@@ -8,7 +8,8 @@ import { useSubscriptions } from "@/feature/subscriptions/use-subscriptions";
 import { useColors } from "@/feature/theme/theme-store";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, RefreshControl, ScrollView } from "react-native";
+import Button from "@/components/ui/button";
 
 
 const handleSubscriptionDetails = (subscriptionId: string) => {
@@ -24,13 +25,27 @@ export default function Subscriptions() {
   const activeCount = subscriptions?.filter((item) => item.status === "ACTIVE").length ?? 0;
 
   return (
-    <View style={styles.container}>
-      <ScreenHeader title="Subscriptions" Button={{
-        title: "Add",
-        icon: <Ionicons name="add" size={20} color={colors.onPrimary} />,
-        onPress: () => router.push("/add-subscription"),
-        color: colors.onPrimary
-      }} />
+    <ScrollView style={styles.container} refreshControl={
+      <RefreshControl
+        refreshing={isPending}
+        onRefresh={async () => {
+          await refetch();
+        }}
+      />
+    }>
+      <ScreenHeader
+        title="Subscriptions"
+        Button={
+          subscriptions && subscriptions.length > 0
+            ? {
+                title: "Add",
+                icon: <Ionicons name="add" size={20} color={colors.onPrimary} />,
+                onPress: () => router.push("/add-subscription"),
+                color: colors.onPrimary,
+              }
+            : undefined
+        }
+      />
       {isPending ? (
         <Loader label="Loading subscriptions" />
       ) : isError ? (
@@ -42,7 +57,13 @@ export default function Subscriptions() {
           </Text>
           <Card>
             {subscriptions.length === 0 ? (
-              <EmptyState message="You haven't added any subscriptions yet" />
+             <View>
+               <EmptyState message="You haven't added any subscriptions yet" />
+               <Button
+                 title="Add Subscription"
+                 onPress={() => router.push("/add-subscription")}
+               />
+             </View>
             ) : (
               subscriptions.map((subscription, index) => (
                 <SubscriptionRow
@@ -56,7 +77,7 @@ export default function Subscriptions() {
           </Card>
         </>
       )}
-    </View>
+    </ScrollView>
   );
 }
 

@@ -13,6 +13,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+
+const WARNING_COLOR = "#EAB308";
+
 const handleThemeSelector = () => {
   router.replace("/dashboard/theme-appearance");
 };
@@ -43,6 +46,9 @@ export default function Settings() {
             e instanceof ApiError ? e.message : "Couldn't update your currency. Please try again.",
           );
         },
+        onSuccess: () => {
+          toast.success("Currency updated successfully.");
+        }
       },
     );
   };
@@ -51,7 +57,7 @@ export default function Settings() {
     <View>
       <ScreenHeader title="Settings" />
      
-      <View style={styles.themeSection}>
+      <View>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>
         <Pressable
           onPress={handleThemeSelector}
@@ -98,9 +104,12 @@ export default function Settings() {
             />
           </Pressable>
         </View>
-        <AppText variant="muted" style={styles.note}>
-          Your dashboard totals are converted into this currency.
-        </AppText>
+        <View style={[styles.note, { borderColor: WARNING_COLOR }]}>
+          <Ionicons name="warning-outline" size={20} color={WARNING_COLOR} />
+          <AppText variant="muted" style={styles.noteText}>
+            Your dashboard totals are converted into this currency.
+          </AppText>
+        </View>
       </View>
       <Button
         title="Log out"
@@ -114,13 +123,9 @@ export default function Settings() {
 }
 
 const styles = StyleSheet.create({
-  subtitle: {
-    fontSize: 14,
-  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",
-    marginTop: 16,
     marginBottom: 8,
   },
   themeSection: {
@@ -162,7 +167,16 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   note: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
     marginTop: 4,
+    padding: 12,
+    borderWidth: 1,
+    borderRadius: 12,
+  },
+  noteText: {
+    flex: 1,
   },
   themeselector: {
     marginVertical: 8,

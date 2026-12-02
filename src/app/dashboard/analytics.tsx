@@ -10,7 +10,7 @@ import { spacing } from "@/styles/colors";
 import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import { useColors } from "@/feature/theme/theme-store";
 import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { RefreshControl,  ScrollView, StyleSheet, View } from "react-native";
 
 export type Period = "monthly" | "yearly";
 
@@ -35,7 +35,16 @@ export default function Analytics() {
   const max = categories[0]?.amount ?? 1;
 
   return (
-    <View>
+    <ScrollView
+      refreshControl={
+        <RefreshControl
+          refreshing={isPending}
+          onRefresh={async () => {
+            await refetch();
+          }}
+        />
+      }
+    >
       <ScreenHeader title="Analytics" />
       <Tabs
         options={[
@@ -86,7 +95,7 @@ export default function Analytics() {
       ))}
         </>
       )}
-    </View>
+    </ScrollView>
   );
 }
 

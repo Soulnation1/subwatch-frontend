@@ -17,6 +17,7 @@ export default function Screen({ children, refreshing = false, onRefresh }: Prop
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: colors.screen }}
       contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
       refreshControl={
         onRefresh ? (
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
