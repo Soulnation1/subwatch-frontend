@@ -5,7 +5,7 @@
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
     <title>SubWatch</title>
     <meta name="theme-color" content="#146746" />
@@ -19,6 +19,8 @@
       html,
       body {
         height: 100%;
+        -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
       }
       body {
         overflow: hidden;
@@ -29,6 +31,14 @@
         flex: 1;
       }
     </style>
+    <script>
+      // iOS Safari ignores user-scalable=no, so block pinch gestures directly.
+      ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+        document.addEventListener(type, function (e) {
+          e.preventDefault();
+        });
+      });
+    </script>
   </head>
 
   <body>

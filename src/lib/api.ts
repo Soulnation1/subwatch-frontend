@@ -43,7 +43,7 @@ export async function api<T = undefined>(
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError("Can't reach the server. Check your connection.", 0);
+    throw new ApiError("Oops🫠,data not available at the moment.", 0);
   }
 
   const payload: ApiEnvelope<T> | null = await response.json().catch(() => null);

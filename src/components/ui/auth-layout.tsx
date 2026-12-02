@@ -60,7 +60,7 @@ const AuthLayout = ({ subHeader, children, description, footer, loading = false 
 };
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, overflow: "hidden" },
   content: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,

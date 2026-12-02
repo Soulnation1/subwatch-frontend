@@ -2,8 +2,13 @@ import { radius, spacing } from "@/styles/colors";
 import { useColors } from "@/feature/theme/theme-store";
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type Ref } from "react";
-import { Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
 import AppText from "./app-text";
+
+// Removes the browser's default focus ring on web inputs.
+const noFocusRing = Platform.select({
+  web: { outlineStyle: "none", outlineWidth: 0 },
+}) as object;
 
 type Props = TextInputProps & {
   label?: string;
@@ -49,11 +54,8 @@ export default function Input({
           placeholderTextColor={colors.textMuted}
           accessibilityLabel={label ?? rest.placeholder}
           secureTextEntry={isPassword && hidden}
-          style={[styles.input, { color: colors.text }, style]}
-          onFocus={(e) => {
-            setFocused(true);
-            onFocus?.(e);
-          }}
+          style={[styles.input, { color: colors.text }, noFocusRing, style]}
+          
           onBlur={(e) => {
             setFocused(false);
             onBlur?.(e);
