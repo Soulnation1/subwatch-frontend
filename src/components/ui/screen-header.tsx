@@ -11,11 +11,12 @@ export type ScreenHeaderProps = {
     onPress: () => void
     color?: string
     icon?: React.ReactNode
+    avatar?: React.ReactNode
   }
 }
 
 
-const ScreenHeader = ({ title,icon, Button }: ScreenHeaderProps) => {
+const ScreenHeader = ({ title,icon, Button, avatar }: ScreenHeaderProps) => {
   const colors = useColors()
   return (
    <View style={styles.header}>
@@ -29,6 +30,7 @@ const ScreenHeader = ({ title,icon, Button }: ScreenHeaderProps) => {
   >
     <Text style={[styles.buttonLabel, { color: Button.color ?? colors.onPrimary }]}>
     {Button.icon}
+    {avatar}
      
     </Text>
   </Pressable>

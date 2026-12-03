@@ -55,7 +55,10 @@ export default function Input({
           accessibilityLabel={label ?? rest.placeholder}
           secureTextEntry={isPassword && hidden}
           style={[styles.input, { color: colors.text }, noFocusRing, style]}
-          
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
           onBlur={(e) => {
             setFocused(false);
             onBlur?.(e);

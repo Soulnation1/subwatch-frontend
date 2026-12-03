@@ -23,6 +23,7 @@ const CATEGORIES = [
   "Productivity",
   "Utilities",
   "Education",
+  "Internet",
   "Other",
 ] as const;
 

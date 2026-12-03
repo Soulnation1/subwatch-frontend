@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "subwatch",
-    "slug": "subwatch",
+    "slug": "subwatch-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.lawdshevatar.subwatch"
+      "bundleIdentifier": "com.soulnation.subwatch"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.lawdshevatar.subwatch"
+      "package": "com.soulnation.subwatch"
     },
     "web": {
       "output": "single",
@@ -37,6 +37,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "1801fde0-0f83-4c0f-a317-dfaa8b64905a"
+      }
     }
   }
 }

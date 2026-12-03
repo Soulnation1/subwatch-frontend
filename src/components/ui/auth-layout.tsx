@@ -23,14 +23,10 @@ const AuthLayout = ({ subHeader, children, description, footer, loading = false 
       style={[styles.flex, { backgroundColor: colors.screen }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View
-        pointerEvents="none"
-        style={[styles.blob, styles.blobTop, { backgroundColor: colors.primary }]}
-      />
-      <View
-        pointerEvents="none"
-        style={[styles.blob, styles.blobBottom, { backgroundColor: colors.primary }]}
-      />
+      <View pointerEvents="none" style={styles.blobLayer}>
+        <View style={[styles.blob, styles.blobTop, { backgroundColor: colors.primary }]} />
+        <View style={[styles.blob, styles.blobBottom, { backgroundColor: colors.primary }]} />
+      </View>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
@@ -60,7 +56,9 @@ const AuthLayout = ({ subHeader, children, description, footer, loading = false 
 };
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, overflow: "hidden" },
+  flex: { flex: 1 },
+  // Clips the decorative circles so they can't widen the screen.
+  blobLayer: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, overflow: "hidden" },
   content: {
     flexGrow: 1,
     paddingHorizontal: spacing.lg,

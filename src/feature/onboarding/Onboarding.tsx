@@ -43,31 +43,31 @@ const onboardingSteps = [
     title: 'See where your money goes',
     description: 'Understand monthly and yearly spending at a glance.',
     backgroundColor: colors.primary,
-    Button: {
-      title: 'Open dashboard',
-    },
   },
 ];
 
-const finishOnboarding = () => {
+// Onboarding runs before login, so it uses fixed brand colours, not the user's theme.
+const WHITE = '#FFFFFF';
+const MINT = '#C0D7CD';
+
+const finishOnboarding = (href: '/signup' | '/login' = '/signup') => {
   useAccountStore.getState().completeOnboarding();
-  router.replace('/signup');
+  router.replace(href);
 };
 
 const OnboardingFlow = () => {
-  const handleSkipOnboarding = finishOnboarding;
+  const handleSkipOnboarding = () => finishOnboarding();
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleNext = () => {
     if (currentIndex < onboardingSteps.length - 1) {
       setCurrentIndex(currentIndex + 1);
-    } else {
-      finishOnboarding();
     }
   };
 
   const item: any = onboardingSteps[currentIndex];
   const index = currentIndex;
+  const isLast = index === onboardingSteps.length - 1;
   const isPrimary = item.backgroundColor === colors.primary;
 
   return (
@@ -77,12 +77,12 @@ const OnboardingFlow = () => {
           { backgroundColor: item.backgroundColor },
         ]}
       >
-        {index > 0 && index < onboardingSteps.length - 1 && (
+        {index > 0 && !isLast && (
           <Button
             title="Skip"
             variant="plain"
             style={styles.skip}
-            color={colors.textMuted}
+            color={colors.primary}
             onPress={handleSkipOnboarding}
           />
         )}
@@ -95,7 +95,7 @@ const OnboardingFlow = () => {
         <Text
           style={[
             styles.title,
-            { color: isPrimary ? colors.background : colors.primary },
+            { color: isPrimary ? WHITE : colors.primary },
           ]}
         >
           {item.title}
@@ -108,7 +108,7 @@ const OnboardingFlow = () => {
               key={i}
               style={[
                 styles.description,
-                { color: isPrimary ? '#C0D7CD' : '#777' },
+                { color: isPrimary ? MINT : '#777' },
               ]}
             >
               {description}
@@ -118,7 +118,7 @@ const OnboardingFlow = () => {
           <Text
             style={[
               styles.description,
-              { color: isPrimary ? '#C0D7CD' : '#777' },
+              { color: isPrimary ? MINT : '#777' },
             ]}
           >
             {item.description}
@@ -131,26 +131,49 @@ const OnboardingFlow = () => {
               key={i}
               style={[
                 styles.dot,
+                { backgroundColor: isPrimary ? 'rgba(255,255,255,0.4)' : '#C0C0C0' },
                 currentIndex === i && styles.activeDot,
+                currentIndex === i && { backgroundColor: isPrimary ? WHITE : colors.primary },
               ]}
             />
           ))}
         </View>
 
-        <Button
-          title={item.Button.title}
-          icon={item.Button.Icon}
-          iconPosition="right"
-          variant="plain"
-          style={[
-            styles.button,
-            {
-              backgroundColor:
-                item.Button.backgroundColor ?? colors.background,
-            },
-          ]}
-          onPress={handleNext}
-        />
+        {isLast ? (
+          <View style={styles.actions}>
+            <Button
+              title="Sign up"
+              icon="arrow-forward"
+              iconPosition="right"
+              variant="plain"
+              color={colors.primary}
+              style={[styles.actionButton, { backgroundColor: WHITE }]}
+              onPress={() => finishOnboarding('/signup')}
+            />
+            <Button
+              title="Sign in"
+              icon="arrow-forward"
+              iconPosition="right"
+              variant="plain"
+              color={WHITE}
+              style={[styles.actionButton, styles.secondaryButton]}
+              onPress={() => finishOnboarding('/login')}
+            />
+          </View>
+        ) : (
+          <Button
+            title={item.Button.title}
+            icon={item.Button.Icon}
+            iconPosition="right"
+            variant="plain"
+            color={isPrimary ? colors.primary : WHITE}
+            style={[
+              styles.button,
+              { backgroundColor: isPrimary ? WHITE : colors.primary },
+            ]}
+            onPress={handleNext}
+          />
+        )}
       </View>
   );
 };
@@ -195,12 +218,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#C0C0C0',
   },
 
   activeDot: {
     width: 24,
-    backgroundColor: colors.primary,
   },
 
   skip: {
@@ -211,5 +232,18 @@ const styles = StyleSheet.create({
   button: {
     marginTop: 20,
     minWidth: 180,
+  },
+  actions: {
+    width: '100%',
+    maxWidth: 320,
+    gap: 12,
+    marginTop: 20,
+  },
+  actionButton: {
+    width: '100%',
+  },
+  secondaryButton: {
+    borderWidth: 1.5,
+    borderColor: WHITE,
   },
 });
