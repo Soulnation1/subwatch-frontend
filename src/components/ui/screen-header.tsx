@@ -6,12 +6,12 @@ import { useColors } from '@/feature/theme/theme-store'
 export type ScreenHeaderProps = {
   title: string
   icon?: React.ReactNode
+  avatar?: React.ReactNode
   Button?:{
     title: string
     onPress: () => void
     color?: string
     icon?: React.ReactNode
-    avatar?: React.ReactNode
   }
 }
 
@@ -30,11 +30,11 @@ const ScreenHeader = ({ title,icon, Button, avatar }: ScreenHeaderProps) => {
   >
     <Text style={[styles.buttonLabel, { color: Button.color ?? colors.onPrimary }]}>
     {Button.icon}
-    {avatar}
      
     </Text>
   </Pressable>
 )}
+{avatar}
 
    </View>
 

@@ -1,5 +1,5 @@
 import AddButton from "@/components/ui/add-subscription-button";
-import { Image } from "react-native";
+import Avatar from "@/components/ui/avatar";
 import AppText from "@/components/ui/app-text";
 import Card from "@/components/ui/card";
 import EmptyState from "@/components/ui/empty-state";
@@ -36,7 +36,7 @@ export default function Dashboard() {
     <Screen refreshing={isRefetching} onRefresh={refetch}>
     <View>
        <ScreenHeader
-       avatar={<Image source={{ uri: data?.user?.avatarUrl || `${data?.user?.fullName?.split(" ")[0]}` }} style={{ width: 40, height: 40, borderRadius: 20 }} />}
+       avatar={<Avatar name={data?.user?.fullName} />}
      title={`Dear, ${data?.user?.fullName?.split(" ")[0] ?? ""}`}
     />
       <AppText variant="title">Monitor your subscriptions</AppText>
