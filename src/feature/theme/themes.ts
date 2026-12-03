@@ -11,6 +11,10 @@ export type ThemePalette = {
   border: string;
 };
 
+export type ColorKey = "accent" | "background" | "card" | "text" | "textSecondary";
+
+export const COLOR_KEYS: ColorKey[] = ["accent", "background", "card", "text", "textSecondary"];
+
 export const themes: Record<ThemeName, ThemePalette> = {
   emerald: {
     label: "Emerald",

@@ -6,7 +6,8 @@ import AnimatedSplash from "@/components/animated-splash";
 import Toast from "@/components/ui/toast";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { useSessionStore } from "@/feature/auth/session-store";
-import { useStoreHydrated, useThemeHydrated, useThemeStore } from "@/feature/theme/theme-store";
+import { isDarkColor } from "@/feature/theme/color-utils";
+import { useColors, useStoreHydrated, useThemeHydrated } from "@/feature/theme/theme-store";
 import { queryClient } from "@/lib/query-client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { StatusBar } from "expo-status-bar";
@@ -20,7 +21,7 @@ export default function RootLayout() {
   const accountHydrated = useStoreHydrated(useAccountStore);
   const sessionHydrated = useStoreHydrated(useSessionStore);
   const isSignedIn = useSessionStore((s) => !!s.accessToken);
-  const themeName = useThemeStore((s) => s.themeName);
+  const { screen } = useColors();
 
   useEffect(() => {
     setReady(true);
@@ -33,7 +34,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StatusBar style={themeName === "midnight" ? "light" : "dark"} />
+      <StatusBar style={isDarkColor(screen) ? "light" : "dark"} />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="dashboard" />
