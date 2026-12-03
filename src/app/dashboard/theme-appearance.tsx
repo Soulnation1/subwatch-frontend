@@ -1,38 +1,47 @@
+import ColorPicker from "@/components/ui/color-picker";
+import ColorRow from "@/components/ui/color-row";
 import HeaderPlusBackButton from "@/components/ui/header-plus-back-button";
 import Tabs from "@/components/ui/tabs";
 import {
+    COLOR_KEYS,
     textScales,
     themes,
+    type ColorKey,
     type ThemeName,
 } from "@/feature/theme/themes";
-import { useThemeStore } from "@/feature/theme/theme-store";
+import { useThemePalette, useThemeStore } from "@/feature/theme/theme-store";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 const themeNames = Object.keys(themes) as ThemeName[];
 
+const COLOR_LABELS: Record<ColorKey, string> = {
+  accent: "Accent & buttons",
+  background: "Background",
+  card: "Cards & layout",
+  text: "Primary text",
+  textSecondary: "Secondary text",
+};
+
 const ThemeAppearance = () => {
   const themeName = useThemeStore((s) => s.themeName);
   const textSize = useThemeStore((s) => s.textSize);
+  const customColors = useThemeStore((s) => s.customColors);
   const setThemeName = useThemeStore((s) => s.setThemeName);
   const setTextSize = useThemeStore((s) => s.setTextSize);
-  const theme = themes[themeName];
+  const setCustomColor = useThemeStore((s) => s.setCustomColor);
+  const resetCustomColors = useThemeStore((s) => s.resetCustomColors);
+  const theme = useThemePalette();
   const scale = textScales[textSize];
-
-   const colorRows = [
-    { label: "Accent & buttons", value: theme.accent },
-    { label: "Background", value: theme.background },
-    { label: "Cards & layout", value: theme.card },
-    { label: "Primary text", value: theme.text },
-    { label: "Secondary text", value: theme.textSecondary },
-  ];
-
+  const [editing, setEditing] = useState<ColorKey | null>(null);
+  const hasCustomColors = Object.keys(customColors).length > 0;
   const handleBackButton = () => {
     router.push("/dashboard/settings");
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <HeaderPlusBackButton
         title="Theme & Appearance"
         icon="arrow-back"
@@ -76,25 +85,40 @@ const ThemeAppearance = () => {
         Customize colors
       </Text>
       <Text style={{ color: theme.textSecondary, fontSize: 12 * scale }}>
-        Changes apply across the app and splash screen.
+        Tap a colour to change it. Changes apply across the app.
       </Text>
       <View
         style={[styles.colorCard, { backgroundColor: theme.card, borderColor: theme.border }]}
       >
-        {colorRows.map((row) => (
-          <View key={row.label} style={[styles.colorRow, { borderBottomColor: theme.border }]}>
-            <Text style={[styles.colorLabel, { color: theme.text, fontSize: 15 * scale }]}>
-              {row.label}
-            </Text>
-            <Text style={[styles.hex, { color: theme.textSecondary, fontSize: 11 * scale }]}>
-              {row.value}
-            </Text>
-            <View
-              style={[styles.swatch, { backgroundColor: row.value, borderColor: theme.text }]}
-            />
-          </View>
+        {COLOR_KEYS.map((key, index) => (
+          <ColorRow
+            key={key}
+            label={COLOR_LABELS[key]}
+            value={theme[key]}
+            showDivider={index < COLOR_KEYS.length - 1}
+            onPress={() => setEditing(key)}
+          />
         ))}
       </View>
+      {hasCustomColors && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={resetCustomColors}
+          style={({ pressed }) => [styles.resetButton, pressed && styles.pressed]}
+        >
+          <Text style={{ color: theme.accent, fontSize: 14 * scale, fontWeight: "600" }}>
+            Reset to theme colours
+          </Text>
+        </Pressable>
+      )}
+      <ColorPicker
+        visible={editing !== null}
+        title={editing ? COLOR_LABELS[editing] : ""}
+        value={editing ? theme[editing] : "#000000"}
+        onSelect={(hex) => editing && setCustomColor(editing, hex)}
+        onReset={editing ? () => setCustomColor(editing, themes[themeName][editing]) : undefined}
+        onClose={() => setEditing(null)}
+      />
 
       <Text style={[styles.heading, { color: theme.text, fontSize: 20 * scale }]}>
         Text size
@@ -121,16 +145,8 @@ const styles = StyleSheet.create({
   barAccent: { height: 8, width: "70%", borderRadius: 4 },
   barText: { height: 5, width: "45%", borderRadius: 3 },
   colorCard: { marginTop: 12, borderRadius: 20, borderWidth: 1, paddingHorizontal: 16 },
-  colorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 12,
-  },
-  colorLabel: { flex: 1 },
-  hex: { fontFamily: "monospace" },
-  swatch: { width: 30, height: 30, borderRadius: 6, borderWidth: 1 },
+  resetButton: { alignSelf: "flex-start", paddingVertical: 12 },
+  pressed: { opacity: 0.7 },
 });
 
 export default ThemeAppearance;

@@ -28,6 +28,7 @@ const AuthLayout = ({ subHeader, children, description, footer, loading = false 
         <View style={[styles.blob, styles.blobBottom, { backgroundColor: colors.primary }]} />
       </View>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,

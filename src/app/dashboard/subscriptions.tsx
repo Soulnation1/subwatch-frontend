@@ -25,7 +25,7 @@ export default function Subscriptions() {
   const activeCount = subscriptions?.filter((item) => item.status === "ACTIVE").length ?? 0;
 
   return (
-    <ScrollView style={styles.container} refreshControl={
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false} refreshControl={
       <RefreshControl
         refreshing={isPending}
         onRefresh={async () => {

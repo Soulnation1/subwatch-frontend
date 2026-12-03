@@ -36,6 +36,7 @@ export default function Analytics() {
 
   return (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl
           refreshing={isPending}
