@@ -47,6 +47,7 @@ export default function RootLayout() {
         <Stack.Protected guard={isSignedIn}>
           <Stack.Screen name="dashboard" />
           <Stack.Screen name="add-subscription" />
+          <Stack.Screen name="edit-subscription" />
         </Stack.Protected>
       </Stack>
       <Toast />

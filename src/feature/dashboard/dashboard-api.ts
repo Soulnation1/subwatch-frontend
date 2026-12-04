@@ -2,7 +2,7 @@ import { api } from "@/lib/api";
 import type { BillingCycle } from "@/feature/subscriptions/types";
 
 export type DashboardData = {
-  user: { id: string; fullName: string; currency: string };
+  user: { id: string; fullName: string; currency: string; profilePicture: string | null };
   totalSubscriptions: number;
   activeSubscriptions: number;
   pausedSubscriptions: number;

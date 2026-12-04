@@ -1,8 +1,10 @@
+import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
 type Props = {
   name?: string | null;
   size?: number;
+  uri?: string | null;
 };
 
 const PALETTE = ["#146746", "#2563EB", "#7C3AED", "#DB2777", "#EA580C", "#0891B2"];
@@ -24,7 +26,7 @@ function colorFor(name?: string | null) {
   return PALETTE[hash % PALETTE.length];
 }
 
-export default function Avatar({ name, size = 40 }: Props) {
+export default function Avatar({ name, size = 40, uri }: Props) {
   return (
     <View
       accessibilityRole="image"
@@ -34,12 +36,17 @@ export default function Avatar({ name, size = 40 }: Props) {
         { width: size, height: size, borderRadius: size / 2, backgroundColor: colorFor(name) },
       ]}
     >
-      <Text style={[styles.initials, { fontSize: size * 0.4 }]}>{getInitials(name)}</Text>
+      {uri ? (
+        <Image source={{ uri }} style={styles.image} contentFit="cover" />
+      ) : (
+        <Text style={[styles.initials, { fontSize: size * 0.4 }]}>{getInitials(name)}</Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  circle: { alignItems: "center", justifyContent: "center" },
+  circle: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  image: { width: "100%", height: "100%" },
   initials: { color: "#FFFFFF", fontWeight: "700" },
 });

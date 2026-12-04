@@ -15,7 +15,7 @@ import SummaryCard from "@/feature/home/summary-card";
 import type { Subscription } from "@/feature/subscriptions/types";
 import universalStyles from "@/styles/shared";
 import { router } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 export default function Dashboard() {
   const { data, isPending, isError, error, isRefetching, refetch } = useDashboard();
@@ -36,9 +36,17 @@ export default function Dashboard() {
     <Screen refreshing={isRefetching} onRefresh={refetch}>
     <View>
        <ScreenHeader
-       avatar={<Avatar name={data?.user?.fullName} />}
-     title={`Dear, ${data?.user?.fullName?.split(" ")[0] ?? ""}`}
-    />
+         title={`Dear, ${data?.user?.fullName?.split(" ")[0] ?? ""}`}
+         avatar={
+           <Pressable
+             onPress={() => router.push("/dashboard/profile")}
+             accessibilityRole="button"
+             accessibilityLabel="Go to profile"
+           >
+             <Avatar name={data?.user?.fullName} uri={data?.user?.profilePicture} size={40} />
+           </Pressable>
+         }
+       />
       <AppText variant="title">Monitor your subscriptions</AppText>
     </View>
 

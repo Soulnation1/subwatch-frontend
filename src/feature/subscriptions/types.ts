@@ -29,4 +29,9 @@ export type CreateSubscriptionInput = {
   nextBillingDate: string;
 };
 
+// The backend rejects an empty update, so at least one field must be set.
+export type UpdateSubscriptionInput = Partial<CreateSubscriptionInput> & {
+  status?: SubscriptionStatus;
+};
+
 export type SubscriptionIcon = keyof typeof Ionicons.glyphMap;

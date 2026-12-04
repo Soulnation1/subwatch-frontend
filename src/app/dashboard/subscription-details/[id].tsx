@@ -1,26 +1,61 @@
 import Button from "@/components/ui/button";
 import ErrorState from "@/components/ui/error-state";
 import Loader from "@/components/ui/loader";
+import Modal from "@/components/ui/modal";
 import SubscriptionDetailsCard from "@/components/ui/subscription-details-card";
 import { getSubscriptionVisual } from "@/feature/subscriptions/helpers";
-import { useSubscription } from "@/feature/subscriptions/use-subscriptions";
+import { toast } from "@/components/ui/toast";
+import { useDeleteSubscription, useSubscription } from "@/feature/subscriptions/use-subscriptions";
 import { useColors } from "@/feature/theme/theme-store";
 import { ApiError } from "@/lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 const SubscriptionDetails = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const { data: subscription, isPending, isError, error, refetch } = useSubscription(id);
+  const deleteSubscription = useDeleteSubscription(id);
   const colors = useColors();
   const notFound = error instanceof ApiError && error.status === 404;
   const visual = subscription
     ? getSubscriptionVisual(subscription.name, subscription.category)
     : null;
 
+  const remove = () =>
+    deleteSubscription.mutate(undefined, {
+      onSuccess: () => {
+        toast.success("Subscription removed");
+        router.back();
+      },
+      onError: (e) =>
+        toast.error(
+          e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
+        ),
+    });
+
+  const confirmRemove = () => {
+    if (deleteSubscription.isPending) return;
+    setConfirmOpen(true);
+  };
+
   return (
     <View style={styles.detailsContainer}>
+      <Modal
+        visible={confirmOpen}
+        type="confirm"
+        destructive
+        title="Remove subscription?"
+        message={`${subscription?.name ?? "This subscription"} will be permanently removed. This can't be undone.`}
+        confirmLabel="Remove"
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          remove();
+        }}
+      />
           <View style={styles.header}>
             <Button
                 style={{ width: "25%" }}
@@ -71,12 +106,19 @@ const SubscriptionDetails = () => {
           <View style={styles.removeButtonContainer}>
             <Button
               style={{ width: "100%" }}
+              title="Edit"
+              icon="create-outline"
+              disabled={deleteSubscription.isPending}
+              onPress={() =>
+                router.push({ pathname: "/edit-subscription/[id]", params: { id } })
+              }
+            />
+            <Button
+              style={{ width: "100%" }}
               title="Remove Subscription"
-
               color={colors.danger}
-              onPress={() => {
-                // Handle subscription cancellation logic here
-              }}
+              loading={deleteSubscription.isPending}
+              onPress={confirmRemove}
             />
           </View>
         </>
@@ -91,6 +133,7 @@ export default SubscriptionDetails
 const styles = StyleSheet.create({
   removeButtonContainer: {
     marginTop: 24,
+    gap: 12,
   },
  
   subscriptionName: {

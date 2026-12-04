@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createSubscription, getSubscription, getSubscriptions } from "./subscriptions-api";
+import {
+  createSubscription,
+  deleteSubscription,
+  getSubscription,
+  getSubscriptions,
+  updateSubscription,
+} from "./subscriptions-api";
+import type { UpdateSubscriptionInput } from "./types";
 
 export const subscriptionKeys = {
   all: ["subscriptions"] as const,
@@ -15,6 +22,30 @@ export const useSubscription = (id: string) =>
     queryFn: () => getSubscription(id),
     enabled: !!id,
   });
+
+export const useUpdateSubscription = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (changes: UpdateSubscriptionInput) => updateSubscription(id, changes),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: subscriptionKeys.all });
+      queryClient.invalidateQueries({ queryKey: subscriptionKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+};
+
+export const useDeleteSubscription = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => deleteSubscription(id),
+    onSuccess: () => {
+      // Exact match: a prefix match would refetch this (now deleted) detail and flash a 404.
+      queryClient.invalidateQueries({ queryKey: subscriptionKeys.all, exact: true });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+};
 
 export const useCreateSubscription = () => {
   const queryClient = useQueryClient();

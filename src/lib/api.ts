@@ -32,7 +32,9 @@ export async function api<T = undefined>(
 
   const token = useSessionStore.getState().accessToken;
   const headers: Record<string, string> = {};
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+  // FormData is sent as-is so fetch can set the multipart boundary itself.
+  if (options.body !== undefined && !isFormData) headers["Content-Type"] = "application/json";
   if (options.auth !== false && token) headers.Authorization = `Bearer ${token}`;
 
   let response: Response;
@@ -40,7 +42,12 @@ export async function api<T = undefined>(
     response = await fetch(`${BASE_URL}${path}`, {
       method: options.method ?? "GET",
       headers,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      body:
+        options.body === undefined
+          ? undefined
+          : isFormData
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError("Oops🫠,data not available at the moment.", 0);

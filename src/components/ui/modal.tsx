@@ -7,11 +7,17 @@ import Button from "./button";
 
 type Props = {
   visible: boolean;
-  type: "success" | "error";
+  // "confirm" shows Cancel + confirm buttons; the others show a single button.
+  type: "success" | "error" | "confirm";
   title: string;
   message?: string;
   buttonLabel?: string;
   onClose: () => void;
+  onConfirm?: () => void;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  // Styles the confirm action in the danger colour (e.g. delete).
+  destructive?: boolean;
 };
 
 const SUCCESS_COLOR = "#16A34A";
@@ -23,9 +29,16 @@ export default function Modal({
   message,
   buttonLabel = "OK",
   onClose,
+  onConfirm,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
+  destructive = false,
 }: Props) {
   const colors = useColors();
-  const accent = type === "success" ? SUCCESS_COLOR : colors.danger;
+  const isConfirm = type === "confirm";
+  const accent =
+    type === "success" ? SUCCESS_COLOR : type === "error" || destructive ? colors.danger : colors.primary;
+  const iconName = type === "success" ? "checkmark" : type === "error" ? "close" : destructive ? "trash-outline" : "help";
 
   return (
     <RNModal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
@@ -35,11 +48,7 @@ export default function Modal({
           style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
         >
           <View style={[styles.iconWrap, { backgroundColor: accent + "1F" }]}>
-            <Ionicons
-              name={type === "success" ? "checkmark" : "close"}
-              size={32}
-              color={accent}
-            />
+            <Ionicons name={iconName} size={32} color={accent} />
           </View>
           <AppText variant="title" style={styles.center}>
             {title}
@@ -49,13 +58,26 @@ export default function Modal({
               {message}
             </AppText>
           )}
-          <Button
-            title={buttonLabel}
-            variant="solid"
-            color={colors.onPrimary}
-            onPress={onClose}
-            style={[styles.button, type === "error" && { backgroundColor: colors.danger }]}
-          />
+          {isConfirm ? (
+            <View style={styles.actions}>
+              <Button title={cancelLabel} onPress={onClose} style={styles.action} />
+              <Button
+                title={confirmLabel}
+                variant="solid"
+                color={colors.onPrimary}
+                onPress={onConfirm}
+                style={[styles.action, { backgroundColor: accent }]}
+              />
+            </View>
+          ) : (
+            <Button
+              title={buttonLabel}
+              variant="solid"
+              color={colors.onPrimary}
+              onPress={onClose}
+              style={[styles.button, type === "error" && { backgroundColor: colors.danger }]}
+            />
+          )}
         </Pressable>
       </Pressable>
     </RNModal>
@@ -89,4 +111,6 @@ const styles = StyleSheet.create({
   },
   center: { textAlign: "center" },
   button: { alignSelf: "stretch", marginTop: spacing.md },
+  actions: { flexDirection: "row", alignSelf: "stretch", gap: spacing.sm, marginTop: spacing.md },
+  action: { flex: 1 },
 });

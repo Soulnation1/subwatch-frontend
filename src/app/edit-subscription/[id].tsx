@@ -1,0 +1,88 @@
+import AppText from "@/components/ui/app-text";
+import Button from "@/components/ui/button";
+import ErrorState from "@/components/ui/error-state";
+import Loader from "@/components/ui/loader";
+import Screen from "@/components/ui/screen";
+import { toast } from "@/components/ui/toast";
+import SubscriptionForm, {
+  type SubscriptionFormValues,
+} from "@/feature/subscriptions/subscription-form";
+import type { UpdateSubscriptionInput } from "@/feature/subscriptions/types";
+import {
+  useSubscription,
+  useUpdateSubscription,
+} from "@/feature/subscriptions/use-subscriptions";
+import { ApiError } from "@/lib/api";
+import universalStyles from "@/styles/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import { View } from "react-native";
+
+export default function EditSubscription() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { data: subscription, isPending, isError, error, refetch } = useSubscription(id);
+  const updateSubscription = useUpdateSubscription(id);
+  const notFound = error instanceof ApiError && error.status === 404;
+
+  const onSubmit = (values: SubscriptionFormValues) => {
+    if (!subscription) return;
+    const changes: UpdateSubscriptionInput = {};
+    if (values.name !== subscription.name) changes.name = values.name;
+    if (values.amount !== subscription.amount) changes.amount = values.amount;
+    if (values.billingCycle !== subscription.billingCycle) {
+      changes.billingCycle = values.billingCycle;
+    }
+    if (values.category !== subscription.category) changes.category = values.category;
+    if (values.nextBillingDate.slice(0, 10) !== subscription.nextBillingDate.slice(0, 10)) {
+      changes.nextBillingDate = values.nextBillingDate;
+    }
+    if (values.status !== (subscription.status ?? "ACTIVE")) changes.status = values.status;
+
+    if (Object.keys(changes).length === 0) {
+      router.back();
+      return;
+    }
+
+    updateSubscription.mutate(changes, {
+      onSuccess: () => {
+        toast.success("Subscription updated");
+        router.back();
+      },
+      onError: (e) =>
+        toast.error(
+          e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
+        ),
+    });
+  };
+
+  return (
+    <Screen>
+      <View style={{ ...universalStyles.flexX, alignItems: "center" }}>
+        <Button
+          style={{ width: "25%" }}
+          title="Back"
+          icon="arrow-back"
+          onPress={() => router.back()}
+        />
+        <AppText variant="title" style={{ marginLeft: 35 }}>
+          Edit Subscription
+        </AppText>
+      </View>
+
+      {isPending ? (
+        <Loader label="Loading subscription" />
+      ) : isError ? (
+        <ErrorState
+          message={notFound ? "Subscription not found" : error.message}
+          onRetry={notFound ? undefined : refetch}
+        />
+      ) : (
+        <SubscriptionForm
+          initial={subscription}
+          submitLabel="Save changes"
+          isPending={updateSubscription.isPending}
+          onSubmit={onSubmit}
+        />
+      )}
+    </Screen>
+  );
+}
