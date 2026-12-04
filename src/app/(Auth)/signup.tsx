@@ -38,7 +38,7 @@ const SignUp = () => {
   const onSignUp = (values: SignupValues) =>
     signUp.mutate(values, {
       onSuccess: () => {
-        toast.success("🤝Account successfullycreated. Welcome to SubWatch!");
+        toast.success("🤝Account successfully created.");
         useAccountStore.getState().markHasAccount();
         router.replace("/login");
       },
