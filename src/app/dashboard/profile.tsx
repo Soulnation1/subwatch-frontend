@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginTop: spacing.xs,
   },
-  underline: { textDecorationLine: "underline" },
+  underline: { textDecorationLine: "none" },
   cameraBadge: {
     position: "absolute",
     right: 2,

@@ -2,6 +2,7 @@ import AppText from "@/components/ui/app-text";
 import Button from "@/components/ui/button";
 import ErrorState from "@/components/ui/error-state";
 import Loader from "@/components/ui/loader";
+import Modal from "@/components/ui/modal";
 import Screen from "@/components/ui/screen";
 import { toast } from "@/components/ui/toast";
 import SubscriptionForm, {
@@ -15,12 +16,14 @@ import {
 import { ApiError } from "@/lib/api";
 import universalStyles from "@/styles/shared";
 import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { View } from "react-native";
 
 export default function EditSubscription() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: subscription, isPending, isError, error, refetch } = useSubscription(id);
   const updateSubscription = useUpdateSubscription(id);
+  const [pendingChanges, setPendingChanges] = useState<UpdateSubscriptionInput | null>(null);
   const notFound = error instanceof ApiError && error.status === 404;
 
   const onSubmit = (values: SubscriptionFormValues) => {
@@ -42,6 +45,14 @@ export default function EditSubscription() {
       return;
     }
 
+    setPendingChanges(changes);
+  };
+
+  const confirmSave = () => {
+    const changes = pendingChanges;
+    setPendingChanges(null);
+    if (!changes) return;
+
     updateSubscription.mutate(changes, {
       onSuccess: () => {
         toast.success("Subscription updated");
@@ -56,6 +67,15 @@ export default function EditSubscription() {
 
   return (
     <Screen>
+      <Modal
+        visible={pendingChanges !== null}
+        type="confirm"
+        title="Edit subscription"
+        message="Are you sure you want to make these changes?"
+        confirmLabel="Save"
+        onClose={() => setPendingChanges(null)}
+        onConfirm={confirmSave}
+      />
       <View style={{ ...universalStyles.flexX, alignItems: "center" }}>
         <Button
           style={{ width: "25%" }}

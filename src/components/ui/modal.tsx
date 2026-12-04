@@ -38,7 +38,14 @@ export default function Modal({
   const isConfirm = type === "confirm";
   const accent =
     type === "success" ? SUCCESS_COLOR : type === "error" || destructive ? colors.danger : colors.primary;
-  const iconName = type === "success" ? "checkmark" : type === "error" ? "close" : destructive ? "trash-outline" : "help";
+  const iconName =
+    type === "success"
+      ? "checkmark"
+      : type === "error"
+        ? "close"
+        : destructive
+          ? "trash-outline"
+          : null;
 
   return (
     <RNModal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
@@ -47,9 +54,11 @@ export default function Modal({
           onPress={() => {}}
           style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
         >
-          <View style={[styles.iconWrap, { backgroundColor: accent + "1F" }]}>
-            <Ionicons name={iconName} size={32} color={accent} />
-          </View>
+          {iconName && (
+            <View style={[styles.iconWrap, { backgroundColor: accent + "1F" }]}>
+              <Ionicons name={iconName} size={32} color={accent} />
+            </View>
+          )}
           <AppText variant="title" style={styles.center}>
             {title}
           </AppText>
