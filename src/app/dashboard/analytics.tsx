@@ -63,7 +63,9 @@ export default function Analytics() {
       ) : (
         <>
       <Card style={styles.totalCard}>
-        <AppText variant="eyebrow">Total {period} cost</AppText>
+        <AppText variant="eyebrow">
+          {period === "yearly" ? "Projected yearly cost" : "Total monthly cost"}
+        </AppText>
         <AppText variant="brand" style={styles.total}>
           {formatMoney(total, currency)}
         </AppText>
