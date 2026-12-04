@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
+import { Platform } from "react-native";
 
 import AnimatedSplash from "@/components/animated-splash";
 import Toast from "@/components/ui/toast";
@@ -14,9 +15,15 @@ import { StatusBar } from "expo-status-bar";
 
 SplashScreen.preventAutoHideAsync();
 
+// Opened from a password reset email: go straight to the form, no splash.
+const openedFromResetLink =
+  Platform.OS === "web" &&
+  typeof window !== "undefined" &&
+  window.location.pathname.replace(/\/+$/, "") === "/reset-password";
+
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
-  const [splashDone, setSplashDone] = useState(false);
+  const [splashDone, setSplashDone] = useState(openedFromResetLink);
   const hydrated = useThemeHydrated();
   const accountHydrated = useStoreHydrated(useAccountStore);
   const sessionHydrated = useStoreHydrated(useSessionStore);
@@ -25,6 +32,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     setReady(true);
+    if (openedFromResetLink) SplashScreen.hide();
   }, []);
 
   const handleFinish = useCallback(() => setSplashDone(true), []);

@@ -30,7 +30,10 @@ const ForgotPassword = () => {
 
   const onSubmit = ({ email }: ForgotPasswordValues) =>
     forgotPassword.mutate(email, {
-      onSuccess: () => setSentTo(email),
+      onSuccess: () => {
+        setSentTo(email);
+        toast.success("Reset link sent successfully");
+      },
       onError: (e) =>
         toast.error(
           e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
