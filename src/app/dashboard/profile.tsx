@@ -5,14 +5,12 @@ import ErrorState from "@/components/ui/error-state";
 import Loader from "@/components/ui/loader";
 import Modal from "@/components/ui/modal";
 import Screen from "@/components/ui/screen";
-import { toast } from "@/components/ui/toast";
-import { validateProfilePicture } from "@/feature/profile/profile-api";
-import { useProfile, useRemoveProfilePicture, useUploadProfilePicture } from "@/feature/profile/use-profile";
+import { useProfile } from "@/feature/profile/use-profile";
+import { useProfilePicture } from "@/feature/profile/use-profile-picture";
 import { useColors } from "@/feature/theme/theme-store";
 import { radius, spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
-import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
@@ -63,51 +61,12 @@ function MenuRow({
   );
 }
 
-const errorMessage = (error: unknown) =>
-  error instanceof Error ? error.message : "Something went wrong. Please try again.";
-
 export default function Profile() {
   const colors = useColors();
   const { data: profile, isPending, isError, error, isRefetching, refetch } = useProfile();
-  const upload = useUploadProfilePicture();
-  const remove = useRemoveProfilePicture();
+  const { pickPicture, removePicture, busy, uploading, removing } = useProfilePicture();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const hasPicture = Boolean(profile?.profilePicture);
-  const busy = upload.isPending || remove.isPending;
-
-  const pickPicture = async () => {
-    if (busy) return;
-    try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-      });
-      if (result.canceled || !result.assets?.[0]) return;
-
-      const asset = result.assets[0];
-      const invalid = validateProfilePicture(asset);
-      if (invalid) {
-        toast.error(invalid);
-        return;
-      }
-
-      upload.mutate(asset, {
-        onSuccess: () => toast.success("Profile picture updated"),
-        onError: (e) => toast.error(errorMessage(e)),
-      });
-    } catch (e) {
-      toast.error(errorMessage(e));
-    }
-  };
-
-  const removePicture = () => {
-    remove.mutate(undefined, {
-      onSuccess: () => toast.success("Profile picture removed"),
-      onError: (e) => toast.error(errorMessage(e)),
-    });
-  };
 
   const confirmRemove = () => {
     if (busy) return;
@@ -138,7 +97,7 @@ export default function Profile() {
           <View>
             <View style={[styles.avatarRing, { borderColor: colors.onPrimary }]}>
               <Avatar name={profile.fullName} uri={profile.profilePicture} size={AVATAR_SIZE} />
-              {upload.isPending && (
+              {uploading && (
                 <View style={styles.avatarOverlay}>
                   <ActivityIndicator color="#FFFFFF" />
                 </View>
@@ -177,9 +136,9 @@ export default function Profile() {
                 hitSlop={8}
                 style={({ pressed }) => [styles.removeLink, (pressed || busy) && styles.pressed]}
               >
-                {remove.isPending && <ActivityIndicator size="small" color={colors.onPrimary} />}
+                {removing && <ActivityIndicator size="small" color={colors.onPrimary} />}
                 <AppText variant="muted" color={colors.onPrimary} style={styles.underline}>
-                  {remove.isPending ? "Removing..." : "Remove profile picture"}
+                  {removing ? "Removing..." : "Remove profile picture"}
                 </AppText>
               </Pressable>
             )}
