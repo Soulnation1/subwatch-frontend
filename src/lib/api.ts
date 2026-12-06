@@ -63,7 +63,7 @@ export async function api<T = undefined>(
     // stale responses after a new login are ignored.
     if (response.status === 401 && token && useSessionStore.getState().accessToken === token) {
       useSessionStore.getState().expireSession(getRestorablePath());
-      toast.error("Log in again to continue");
+      toast.error("To continue, please log in again.");
     }
 
     throw new ApiError(

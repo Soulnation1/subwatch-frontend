@@ -52,14 +52,38 @@ type Props = {
 const keyFromLabel = <K extends string>(labels: Record<K, string>, label: string) =>
   (Object.keys(labels) as K[]).find((key) => labels[key] === label);
 
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+const toIso = (day: string) => new Date(`${day}T00:00:00.000Z`).toISOString();
+
+const formatDay = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
   ).padStart(2, "0")}`;
+
+// Adds months without overflowing into the next month (e.g. Nov 30 + 3 months -> Feb 28).
+const addMonths = (from: Date, months: number) => {
+  const day = from.getDate();
+  const result = new Date(from.getFullYear(), from.getMonth() + months, 1);
+  const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+  result.setDate(Math.min(day, lastDay));
+  return result;
 };
 
-const toIso = (day: string) => new Date(`${day}T00:00:00.000Z`).toISOString();
+// The renewal date a new subscription would default to for the chosen cycle.
+const defaultRenewalDate = (cycle: BillingCycle, intervalDays: number) => {
+  const now = new Date();
+  switch (cycle) {
+    case "DAILY":
+      return formatDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + intervalDays));
+    case "WEEKLY":
+      return formatDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+    case "MONTHLY":
+      return formatDay(addMonths(now, 1));
+    case "QUARTERLY":
+      return formatDay(addMonths(now, 3));
+    case "YEARLY":
+      return formatDay(addMonths(now, 12));
+  }
+};
 
 const isValidDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -87,12 +111,29 @@ export default function SubscriptionForm({
   );
   const [category, setCategory] = useState<string>(initial?.category ?? "Entertainment");
   const [status, setStatus] = useState(STATUS_LABELS[initial?.status ?? "ACTIVE"]);
-  const [date, setDate] = useState(initial?.nextBillingDate.slice(0, 10) ?? todayIso());
+  const [date, setDate] = useState(
+    initial?.nextBillingDate.slice(0, 10) ?? defaultRenewalDate("MONTHLY", 1),
+  );
   const [errors, setErrors] = useState<Errors>({});
   const [interval, setInterval] = useState(intervalLabel(initial?.intervalDays ?? 1));
   const billingCycle = keyFromLabel(BILLING_CYCLE_LABELS, cycle) ?? "MONTHLY";
   const isDaily = billingCycle === "DAILY";
   const needsDate = isDaily || billingCycle === "WEEKLY" || billingCycle === "MONTHLY";
+
+  const intervalValue = (label: string) => INTERVAL_DAYS.indexOf(label) + 1;
+
+  // On create, picking a cycle (or interval) pre-fills its natural next renewal date.
+  const changeCycle = (label: string) => {
+    setCycle(label);
+    if (isEdit) return;
+    const key = keyFromLabel(BILLING_CYCLE_LABELS, label) ?? "MONTHLY";
+    setDate(defaultRenewalDate(key, intervalValue(interval)));
+  };
+
+  const changeInterval = (label: string) => {
+    setInterval(label);
+    if (!isEdit) setDate(defaultRenewalDate("DAILY", intervalValue(label)));
+  };
 
   const submit = () => {
     if (isPending) return;
@@ -109,7 +150,7 @@ export default function SubscriptionForm({
       name: name.trim(),
       amount: Number(cost),
       billingCycle,
-      ...(isDaily ? { intervalDays: INTERVAL_DAYS.indexOf(interval) + 1 } : {}),
+      ...(isDaily ? { intervalDays: intervalValue(interval) } : {}),
       category,
       ...(isEdit || needsDate ? { nextBillingDate: toIso(date) } : {}),
       status: keyFromLabel(STATUS_LABELS, status) ?? "ACTIVE",
@@ -144,14 +185,14 @@ export default function SubscriptionForm({
         label="Billing cycle"
         value={cycle}
         options={BILLING_CYCLES}
-        onChange={setCycle}
+        onChange={changeCycle}
       />
       {isDaily && (
         <Select
-          label="Repeat every"
+          label="Duration"
           value={interval}
           options={INTERVAL_DAYS}
-          onChange={setInterval}
+          onChange={changeInterval}
         />
       )}
       <DatePicker

@@ -6,12 +6,14 @@ import { toast } from "@/components/ui/toast";
 import { logout } from "@/feature/auth/use-auth";
 import { currencies, usePreferencesStore, type Currency } from "@/feature/preferences/preferences-store";
 import { useUpdateSettings } from "@/feature/settings/use-settings";
+import { useProfile } from "@/feature/profile/use-profile";
 import { themes } from "@/feature/theme/themes";
 import { useColors, useThemeStore } from "@/feature/theme/theme-store";
 import { ApiError } from "@/lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Avatar from "@/components/ui/avatar";
 
 
 const WARNING_COLOR = "#EAB308";
@@ -33,6 +35,7 @@ export default function Settings() {
   const renewalReminders = usePreferencesStore((s) => s.renewalReminders);
   const setRenewalReminders = usePreferencesStore((s) => s.setRenewalReminders);
   const updateSettings = useUpdateSettings();
+  const { data } = useProfile();
 
   const handleCurrencyChange = (next: Currency) => {
     const previous = currency;
@@ -55,7 +58,17 @@ export default function Settings() {
 
   return (
     <View>
-      <ScreenHeader title="Settings" />
+      <ScreenHeader title="Settings"
+      avatar={
+                 <Pressable
+                   onPress={() => router.push("/dashboard/profile")}
+                   accessibilityRole="button"
+                   accessibilityLabel="Go to profile"
+                 >
+                   <Avatar name={data?.fullName} uri={data?.profilePicture} size={40} fallback="initials" />
+                 </Pressable>
+               }
+      />
      
       <View>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Appearance</Text>

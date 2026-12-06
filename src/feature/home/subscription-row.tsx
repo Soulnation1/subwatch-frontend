@@ -36,12 +36,10 @@ export default function SubscriptionRow({ subscription, showDivider, onPress }: 
       </View>
       <View style={styles.price}>
         {status && (
-          <View style={styles.status}>
-            <View style={[styles.dot, { backgroundColor: statusColor }]} />
-            <AppText variant="muted" color={statusColor} style={styles.statusText}>
-              {status.toLowerCase()}
-            </AppText>
-          </View>
+          <View
+            accessibilityLabel={status.toLowerCase()}
+            style={[styles.dot, { backgroundColor: statusColor }]}
+          />
         )}
         <AppText variant="title">{formatMoney(amount, currency)}</AppText>
         <AppText variant="muted">{billingSuffix(billingCycle, intervalDays)}</AppText>
@@ -67,7 +65,5 @@ const styles = StyleSheet.create({
   },
   info: { flex: 1, gap: 2 },
   price: { alignItems: "flex-end", gap: 2 },
-  status: { flexDirection: "row", alignItems: "center", gap: 4 },
-  statusText: { fontSize: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 5, height: 5, borderRadius: 4 },
 });
