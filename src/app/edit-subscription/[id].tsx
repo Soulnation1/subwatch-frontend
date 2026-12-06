@@ -35,7 +35,10 @@ export default function EditSubscription() {
       changes.billingCycle = values.billingCycle;
     }
     if (values.category !== subscription.category) changes.category = values.category;
-    if (values.nextBillingDate.slice(0, 10) !== subscription.nextBillingDate.slice(0, 10)) {
+    if (
+      values.nextBillingDate &&
+      values.nextBillingDate.slice(0, 10) !== subscription.nextBillingDate.slice(0, 10)
+    ) {
       changes.nextBillingDate = values.nextBillingDate;
     }
     if (values.status !== (subscription.status ?? "ACTIVE")) changes.status = values.status;

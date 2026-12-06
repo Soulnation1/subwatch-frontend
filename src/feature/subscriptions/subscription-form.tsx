@@ -1,11 +1,12 @@
 import Button from "@/components/ui/button";
+import DatePicker from "@/components/ui/date-picker";
 import Input from "@/components/ui/input";
 import Select from "@/components/ui/select";
 import { useColors } from "@/feature/theme/theme-store";
 import { spacing } from "@/styles/colors";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { BILLING_CYCLE_LABELS, daysUntil } from "./helpers";
+import { BILLING_CYCLE_LABELS } from "./helpers";
 import type { BillingCycle, Subscription, SubscriptionStatus } from "./types";
 
 const BILLING_CYCLES = Object.values(BILLING_CYCLE_LABELS);
@@ -30,7 +31,8 @@ export type SubscriptionFormValues = {
   amount: number;
   billingCycle: BillingCycle;
   category: string;
-  nextBillingDate: string;
+  // Only sent for weekly/monthly subscriptions on create.
+  nextBillingDate?: string;
   status: SubscriptionStatus;
 };
 
@@ -47,11 +49,14 @@ type Props = {
 const keyFromLabel = <K extends string>(labels: Record<K, string>, label: string) =>
   (Object.keys(labels) as K[]).find((key) => labels[key] === label);
 
-const dateInDays = (days: number) => {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString();
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
 };
+
+const toIso = (day: string) => new Date(`${day}T00:00:00.000Z`).toISOString();
 
 const isValidDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -79,9 +84,10 @@ export default function SubscriptionForm({
   );
   const [category, setCategory] = useState<string>(initial?.category ?? "Entertainment");
   const [status, setStatus] = useState(STATUS_LABELS[initial?.status ?? "ACTIVE"]);
-  const [days, setDays] = useState(initial ? String(daysUntil(initial.nextBillingDate)) : "7");
-  const [date, setDate] = useState(initial?.nextBillingDate.slice(0, 10) ?? "");
+  const [date, setDate] = useState(initial?.nextBillingDate.slice(0, 10) ?? todayIso());
   const [errors, setErrors] = useState<Errors>({});
+  const billingCycle = keyFromLabel(BILLING_CYCLE_LABELS, cycle) ?? "MONTHLY";
+  const needsDate = billingCycle === "WEEKLY" || billingCycle === "MONTHLY";
 
   const submit = () => {
     if (isPending) return;
@@ -90,22 +96,16 @@ export default function SubscriptionForm({
     if (!cost.trim() || Number.isNaN(Number(cost)) || Number(cost) <= 0) {
       next.cost = "Enter a valid amount";
     }
-    if (isEdit) {
-      if (!isValidDate(date.trim())) next.renewal = "Use the format YYYY-MM-DD";
-    } else if (!/^\d+$/.test(days) || Number(days) < 1) {
-      next.renewal = "Enter a whole number of days";
-    }
+    if ((isEdit || needsDate) && !isValidDate(date)) next.renewal = "Select a renewal date";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
     onSubmit({
       name: name.trim(),
       amount: Number(cost),
-      billingCycle: keyFromLabel(BILLING_CYCLE_LABELS, cycle) ?? "MONTHLY",
+      billingCycle,
       category,
-      nextBillingDate: isEdit
-        ? new Date(`${date.trim()}T00:00:00.000Z`).toISOString()
-        : dateInDays(Number(days)),
+      ...(isEdit || needsDate ? { nextBillingDate: toIso(date) } : {}),
       status: keyFromLabel(STATUS_LABELS, status) ?? "ACTIVE",
     });
   };
@@ -140,27 +140,16 @@ export default function SubscriptionForm({
         options={categories}
         onChange={setCategory}
       />
-      {isEdit ? (
-        <>
-          <Input
-            label="Next renewal date"
-            value={date}
-            onChangeText={setDate}
-            placeholder="YYYY-MM-DD"
-            autoCapitalize="none"
-            autoCorrect={false}
-            error={errors.renewal}
-          />
-          <Select label="Status" value={status} options={STATUSES} onChange={setStatus} />
-        </>
-      ) : (
-        <Input
-          label="Days until next renewal"
-          value={days}
-          onChangeText={setDays}
-          keyboardType="number-pad"
-          error={errors.renewal}
-        />
+      <DatePicker
+        label="Next renewal date"
+        value={date}
+        onChange={setDate}
+        minimumDate={isEdit ? undefined : new Date()}
+        disabled={!isEdit && !needsDate}
+        error={errors.renewal}
+      />
+      {isEdit && (
+        <Select label="Status" value={status} options={STATUSES} onChange={setStatus} />
       )}
       <Button
         variant="solid"

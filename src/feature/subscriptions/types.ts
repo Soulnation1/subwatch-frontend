@@ -26,7 +26,7 @@ export type CreateSubscriptionInput = {
   currency: string;
   billingCycle: BillingCycle;
   category: string;
-  nextBillingDate: string;
+  nextBillingDate?: string;
 };
 
 // The backend rejects an empty update, so at least one field must be set.
