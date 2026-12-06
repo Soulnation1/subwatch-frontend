@@ -1,10 +1,13 @@
 import AppText from "@/components/ui/app-text";
+import BarChart from "@/components/ui/bar-chart";
 import Card from "@/components/ui/card";
+import DonutChart from "@/components/ui/donut-chart";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorState from "@/components/ui/error-state";
 import Loader from "@/components/ui/loader";
 import ScreenHeader from "@/components/ui/screen-header";
 import Tabs from "@/components/ui/tabs";
+import { CHART_COLORS, projectMonthlySpend } from "@/feature/dashboard/analytics-helpers";
 import { useDashboard } from "@/feature/dashboard/use-dashboard";
 import { spacing } from "@/styles/colors";
 import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
@@ -33,6 +36,16 @@ export default function Analytics() {
   const currency = data?.user.currency;
 
   const max = categories[0]?.amount ?? 1;
+
+  const monthlyBars = useMemo(
+    () =>
+      projectMonthlySpend(data?.activePlans ?? []).map(({ date, amount }, i) => ({
+        label: date.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }),
+        value: amount,
+        highlight: i === 0,
+      })),
+    [data],
+  );
 
   return (
     <ScrollView
@@ -74,6 +87,34 @@ export default function Analytics() {
         </AppText>
       </Card>
 
+      <View style={styles.charts}>
+        <Card style={styles.chartCard}>
+          <AppText variant="title" style={styles.chartTitle}>
+            Category share
+          </AppText>
+          {categories.length === 0 ? (
+            <EmptyState message="No spending to show yet" />
+          ) : (
+            <DonutChart
+              slices={categories.map((c, i) => ({
+                label: c.name,
+                value: c.amount,
+                color: CHART_COLORS[i % CHART_COLORS.length],
+              }))}
+            />
+          )}
+        </Card>
+        <Card style={styles.chartCard}>
+          <AppText variant="title" style={styles.chartTitle}>
+            Expected spend by month
+          </AppText>
+          <BarChart
+            bars={monthlyBars}
+            formatValue={(value) => formatMoney(value, currency)}
+          />
+        </Card>
+      </View>
+
       <AppText variant="title" style={styles.sectionTitle}>
         Spending by category
       </AppText>
@@ -104,6 +145,9 @@ export default function Analytics() {
 
 const styles = StyleSheet.create({
   state: { marginTop: spacing.xl },
+  charts: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, marginTop: spacing.md },
+  chartCard: { flexGrow: 1, flexBasis: 280, gap: spacing.md },
+  chartTitle: { fontSize: 16 },
   totalCard: {
     alignItems: "center",
     gap: spacing.sm,

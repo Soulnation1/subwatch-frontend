@@ -29,7 +29,7 @@ const SubscriptionDetails = () => {
     deleteSubscription.mutate(undefined, {
       onSuccess: () => {
         toast.success("Subscription removed");
-        router.back();
+        router.replace("/dashboard/subscriptions");
       },
       onError: (e) =>
         toast.error(
