@@ -13,6 +13,7 @@ import { radius, spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as ImagePicker from "expo-image-picker";
+import { router } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
@@ -192,17 +193,20 @@ export default function Profile() {
           title="Edit Profile"
           subtitle="Update your name and details"
           showDivider
+          onPress={() => router.push("/dashboard/edit-profile")}
         />
         <MenuRow
           icon="help-circle-outline"
           title="Help & Support"
           subtitle="Get help or contact us"
           showDivider
+          onPress={() => router.push("/dashboard/help-support")}
         />
         <MenuRow
           icon="information-circle-outline"
           title="About SubWatch"
           subtitle={`App version ${APP_VERSION}`}
+          onPress={() => router.push("/dashboard/about")}
         />
       </Card>
     </Screen>

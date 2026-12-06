@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { Platform } from "react-native";
 
@@ -54,7 +55,9 @@ async function buildForm(asset: ImagePickerAsset) {
     const source = asset.file ?? (await (await fetch(asset.uri)).blob());
     form.append("profilePicture", new Blob([source], { type }), name);
   } else {
-    form.append("profilePicture", { uri: asset.uri, name, type } as unknown as Blob);
+    // Expo's native fetch can't serialize React Native's `{ uri, name, type }`
+    // file objects, so the picked file is read through expo-file-system instead.
+    form.append("profilePicture", new File(asset.uri) as unknown as Blob, name);
   }
 
   return form;
