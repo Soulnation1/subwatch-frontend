@@ -65,6 +65,9 @@ async function buildForm(asset: ImagePickerAsset) {
 
 export const getProfile = () => api<Profile>("/api/profile");
 
+export const updateProfile = (input: { fullName: string }) =>
+  api<Profile>("/api/profile", { method: "PATCH", body: input });
+
 export const uploadProfilePicture = async (asset: ImagePickerAsset) =>
   api<Profile>("/api/profile/picture", { method: "POST", body: await buildForm(asset) });
 

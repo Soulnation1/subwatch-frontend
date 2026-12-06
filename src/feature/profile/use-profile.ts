@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getProfile,
   removeProfilePicture,
+  updateProfile,
   uploadProfilePicture,
   type Profile,
 } from "./profile-api";
@@ -20,16 +21,7 @@ const useProfileMutation = <TVariables>(mutationFn: (variables: TVariables) => P
   });
 };
 
-// TODO: call PATCH /api/profile once the backend supports it. For now the change
-// is only applied to the cached profile.
-export const useUpdateProfile = () => {
-  const queryClient = useQueryClient();
-  return useProfileMutation(async (input: { fullName: string }) => {
-    const current = queryClient.getQueryData<Profile>(["profile"]);
-    if (!current) throw new Error("Profile isn't loaded yet.");
-    return { ...current, ...input };
-  });
-};
+export const useUpdateProfile = () => useProfileMutation(updateProfile);
 
 export const useUploadProfilePicture = () => useProfileMutation(uploadProfilePicture);
 
