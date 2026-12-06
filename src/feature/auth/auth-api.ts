@@ -1,7 +1,7 @@
 import { api } from "@/lib/api";
 import type { SignupValues } from "./schemas";
 
-export type AuthUser = { id: string; fullName: string; email: string };
+export type AuthUser = { id: string; fullName: string; email: string; profilePicture: string | null };
 export type LoginResult = { accessToken: string; user: AuthUser };
 
 export const signUp = ({ name, email, password }: SignupValues) =>

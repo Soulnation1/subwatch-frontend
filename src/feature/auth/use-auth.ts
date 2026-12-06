@@ -1,6 +1,8 @@
 import { queryClient } from "@/lib/query-client";
 import { withMinDuration } from "@/lib/min-duration";
+import { uploadProfilePicture } from "@/feature/profile/profile-api";
 import { useMutation } from "@tanstack/react-query";
+import type { ImagePickerAsset } from "expo-image-picker";
 import { forgotPassword, login, resetPassword, signUp } from "./auth-api";
 import type { SignupValues } from "./schemas";
 import { useSessionStore } from "./session-store";
@@ -24,9 +26,21 @@ export const useLogin = () =>
 // Signup doesn't return a token, so sign in right after creating the account.
 export const useSignUp = () =>
   useMutation({
-    mutationFn: (values: SignupValues) =>
+    mutationFn: ({ values, picture }: { values: SignupValues; picture?: ImagePickerAsset | null }) =>
       withMinDuration(
-        signUp(values).then(() => startSession({ email: values.email, password: values.password })),
+        (async () => {
+          await signUp(values);
+          await startSession({ email: values.email, password: values.password });
+          if (!picture) return { pictureFailed: false };
+          try {
+            const profile = await uploadProfilePicture(picture);
+            queryClient.setQueryData(["profile"], profile);
+            queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+            return { pictureFailed: false };
+          } catch {
+            return { pictureFailed: true };
+          }
+        })(),
       ),
   });
 

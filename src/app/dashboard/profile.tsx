@@ -121,7 +121,7 @@ export default function Profile() {
         type="confirm"
         destructive
         title="Remove profile picture?"
-        message="Your picture will be removed and your initials will be shown instead."
+        message="Your picture will be removed and a default avatar will be shown instead."
         confirmLabel="Remove"
         onClose={() => setConfirmOpen(false)}
         onConfirm={() => {

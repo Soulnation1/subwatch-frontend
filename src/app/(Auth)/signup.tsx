@@ -1,4 +1,5 @@
 import AppText from "@/components/ui/app-text";
+import Avatar from "@/components/ui/avatar";
 import AuthLayout from "@/components/ui/auth-layout";
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
@@ -6,14 +7,19 @@ import { toast } from "@/components/ui/toast";
 import { signupSchema, type SignupValues } from "@/feature/auth/schemas";
 import { useSignUp } from "@/feature/auth/use-auth";
 import { useAccountStore } from "@/feature/onboarding/account-store";
+import { validateProfilePicture } from "@/feature/profile/profile-api";
 import { useColors } from "@/feature/theme/theme-store";
 import { ApiError } from "@/lib/api";
 import { spacing } from "@/styles/colors";
+import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
+import * as ImagePicker from "expo-image-picker";
 import { Link, router } from "expo-router";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { StyleSheet, type TextInputInstance } from "react-native";
+import { Pressable, StyleSheet, type TextInputInstance, View } from "react-native";
+
+const AVATAR_SIZE = 96;
 
 const SignUp = () => {
   const colors = useColors();
@@ -34,19 +40,51 @@ const SignUp = () => {
   });
 
   const signUp = useSignUp();
+  const [picture, setPicture] = useState<ImagePicker.ImagePickerAsset | null>(null);
+
+  const pickPicture = async () => {
+    if (signUp.isPending) return;
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+      if (result.canceled || !result.assets?.[0]) return;
+
+      const asset = result.assets[0];
+      const invalid = validateProfilePicture(asset);
+      if (invalid) {
+        toast.error(invalid);
+        return;
+      }
+      setPicture(asset);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+    }
+  };
 
   const onSignUp = (values: SignupValues) =>
-    signUp.mutate(values, {
-      onSuccess: () => {
-        toast.success("🤝Account successfully created.");
-        useAccountStore.getState().markHasAccount();
-        router.replace("/login");
+    signUp.mutate(
+      { values, picture },
+      {
+        onSuccess: (result) => {
+          toast.success("🤝Account successfully created.");
+          if (result.pictureFailed) {
+            toast.error(
+              "Account created, but we couldn't upload your picture. You can add it from your profile.",
+            );
+          }
+          useAccountStore.getState().markHasAccount();
+          router.replace("/login");
+        },
+        onError: (e) =>
+          toast.error(
+            e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
+          ),
       },
-      onError: (e) =>
-        toast.error(
-          e instanceof ApiError ? e.message : "Something went wrong. Please try again.",
-        ),
-    });
+    );
   const submit = () => {
     if (!signUp.isPending) handleSubmit(onSignUp)();
   };
@@ -65,6 +103,39 @@ const SignUp = () => {
         </AppText>
       }
     >
+      <View style={styles.picker}>
+        <View>
+          <Avatar name="" uri={picture?.uri} size={AVATAR_SIZE} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={picture ? "Change profile photo" : "Add profile photo"}
+            accessibilityState={{ disabled: signUp.isPending }}
+            disabled={signUp.isPending}
+            onPress={pickPicture}
+            style={({ pressed }) => [
+              styles.cameraBadge,
+              { backgroundColor: colors.card, borderColor: colors.primary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Ionicons name="camera" size={16} color={colors.primary} />
+          </Pressable>
+        </View>
+        <AppText variant="muted">Add a profile photo (optional)</AppText>
+        {picture && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Remove profile photo"
+            disabled={signUp.isPending}
+            onPress={() => setPicture(null)}
+            hitSlop={8}
+          >
+            <AppText variant="muted" style={[styles.link, { color: colors.primary }]}>
+              Remove
+            </AppText>
+          </Pressable>
+        )}
+      </View>
       <Controller
         control={control}
         name="name"
@@ -166,6 +237,19 @@ const SignUp = () => {
 
 const styles = StyleSheet.create({
   link: { fontWeight: "700" },
+  picker: { alignItems: "center", gap: spacing.xs },
+  cameraBadge: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pressed: { opacity: 0.7 },
   forgot: { alignSelf: "flex-end", marginTop: -spacing.xs },
   pill: { borderRadius: 999 },
   divider: {

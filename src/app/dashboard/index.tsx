@@ -43,7 +43,7 @@ export default function Dashboard() {
              accessibilityRole="button"
              accessibilityLabel="Go to profile"
            >
-             <Avatar name={data?.user?.fullName} uri={data?.user?.profilePicture} size={40} />
+             <Avatar name={data?.user?.fullName} uri={data?.user?.profilePicture} size={40} fallback="initials" />
            </Pressable>
          }
        />
