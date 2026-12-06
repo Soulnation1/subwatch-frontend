@@ -1,6 +1,6 @@
 import type { Ionicons } from "@expo/vector-icons";
 
-export type BillingCycle = "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
+export type BillingCycle = "DAILY" | "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
 export type SubscriptionStatus = "ACTIVE" | "PAUSED" | "CANCELLED";
 
 export type Subscription = {
@@ -9,6 +9,8 @@ export type Subscription = {
   amount: number;
   currency: string;
   billingCycle: BillingCycle;
+  // Only set for DAILY subscriptions (renews every N days).
+  intervalDays?: number | null;
   category: string;
   nextBillingDate: string;
   status?: SubscriptionStatus;
@@ -25,6 +27,7 @@ export type CreateSubscriptionInput = {
   amount: number;
   currency: string;
   billingCycle: BillingCycle;
+  intervalDays?: number;
   category: string;
   nextBillingDate?: string;
 };

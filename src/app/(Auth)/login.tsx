@@ -5,13 +5,13 @@ import Input from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { loginSchema, type LoginValues } from "@/feature/auth/schemas";
-import { useLogin } from "@/feature/auth/use-auth";
+import { consumeReturnPath, useLogin } from "@/feature/auth/use-auth";
 import { useColors } from "@/feature/theme/theme-store";
 import { ApiError } from "@/lib/api";
 import { spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, router } from "expo-router";
+import { Link, router, type Href } from "expo-router";
 import { useRef } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, StyleSheet, View, type TextInputInstance } from "react-native";
@@ -35,7 +35,7 @@ const Login = () => {
     login.mutate(values, {
       onSuccess: () => {
         useAccountStore.getState().markHasAccount();
-        router.replace("/dashboard");
+        router.replace((consumeReturnPath() ?? "/dashboard") as Href);
       },
       onError: (e) =>
         toast.error(

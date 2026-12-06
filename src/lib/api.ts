@@ -1,4 +1,6 @@
+import { toast } from "@/components/ui/toast";
 import { useSessionStore } from "@/feature/auth/session-store";
+import { getRestorablePath } from "./current-path";
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, "");
 
@@ -57,7 +59,12 @@ export async function api<T = undefined>(
 
   if (!response.ok) {
     // An expired or invalid token means the session is over.
-    if (response.status === 401 && token) useSessionStore.getState().clearSession();
+    // Only the first 401 from this token handles it; parallel failures and
+    // stale responses after a new login are ignored.
+    if (response.status === 401 && token && useSessionStore.getState().accessToken === token) {
+      useSessionStore.getState().expireSession(getRestorablePath());
+      toast.error("Log in again to continue");
+    }
 
     throw new ApiError(
       payload?.message ?? "Something went wrong. Please try again.",

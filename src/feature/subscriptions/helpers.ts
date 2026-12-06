@@ -1,18 +1,33 @@
 import type { BillingCycle, SubscriptionIcon } from "./types";
 
 export const BILLING_CYCLE_LABELS: Record<BillingCycle, string> = {
+  DAILY: "Daily",
   WEEKLY: "Weekly",
   MONTHLY: "Monthly",
   QUARTERLY: "Quarterly",
   YEARLY: "Yearly",
 };
 
-export const BILLING_CYCLE_SUFFIX: Record<BillingCycle, string> = {
+export const BILLING_CYCLE_SUFFIX: Record<Exclude<BillingCycle, "DAILY">, string> = {
   WEEKLY: "/wk",
   MONTHLY: "/mo",
   QUARTERLY: "/qtr",
   YEARLY: "/yr",
 };
+
+export const intervalLabel = (days: number) => (days === 1 ? "1 day" : `${days} days`);
+
+export const billingSuffix = (cycle: BillingCycle, intervalDays?: number | null) =>
+  cycle === "DAILY"
+    ? !intervalDays || intervalDays === 1
+      ? "/day"
+      : `/${intervalDays} days`
+    : BILLING_CYCLE_SUFFIX[cycle];
+
+export const billingCycleText = (cycle: BillingCycle, intervalDays?: number | null) =>
+  cycle === "DAILY" && intervalDays && intervalDays > 1
+    ? `Every ${intervalDays} days`
+    : BILLING_CYCLE_LABELS[cycle];
 
 const CATEGORY_ICONS: Record<string, SubscriptionIcon> = {
   Entertainment: "film",

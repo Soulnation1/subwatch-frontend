@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { BillingCycle } from "@/feature/subscriptions/types";
+import type { BillingCycle, SubscriptionStatus } from "@/feature/subscriptions/types";
 
 export type DashboardData = {
   user: { id: string; fullName: string; currency: string; profilePicture: string | null };
@@ -13,6 +13,8 @@ export type DashboardData = {
     amount: number;
     currency: string;
     billingCycle: BillingCycle;
+    intervalDays: number | null;
+    status: SubscriptionStatus;
     category: string;
     nextBillingDate: string;
   }[];

@@ -6,10 +6,12 @@ import { useColors } from "@/feature/theme/theme-store";
 import { spacing } from "@/styles/colors";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { BILLING_CYCLE_LABELS } from "./helpers";
+import { BILLING_CYCLE_LABELS, intervalLabel } from "./helpers";
 import type { BillingCycle, Subscription, SubscriptionStatus } from "./types";
 
 const BILLING_CYCLES = Object.values(BILLING_CYCLE_LABELS);
+// Daily subscriptions repeat every 1-6 days; 7+ days is a weekly cycle.
+const INTERVAL_DAYS = [1, 2, 3, 4, 5, 6].map(intervalLabel);
 const CATEGORIES = [
   "Entertainment",
   "Music",
@@ -30,8 +32,9 @@ export type SubscriptionFormValues = {
   name: string;
   amount: number;
   billingCycle: BillingCycle;
+  intervalDays?: number;
   category: string;
-  // Only sent for weekly/monthly subscriptions on create.
+  // Only sent for daily, weekly and monthly subscriptions on create.
   nextBillingDate?: string;
   status: SubscriptionStatus;
 };
@@ -86,8 +89,10 @@ export default function SubscriptionForm({
   const [status, setStatus] = useState(STATUS_LABELS[initial?.status ?? "ACTIVE"]);
   const [date, setDate] = useState(initial?.nextBillingDate.slice(0, 10) ?? todayIso());
   const [errors, setErrors] = useState<Errors>({});
+  const [interval, setInterval] = useState(intervalLabel(initial?.intervalDays ?? 1));
   const billingCycle = keyFromLabel(BILLING_CYCLE_LABELS, cycle) ?? "MONTHLY";
-  const needsDate = billingCycle === "WEEKLY" || billingCycle === "MONTHLY";
+  const isDaily = billingCycle === "DAILY";
+  const needsDate = isDaily || billingCycle === "WEEKLY" || billingCycle === "MONTHLY";
 
   const submit = () => {
     if (isPending) return;
@@ -104,6 +109,7 @@ export default function SubscriptionForm({
       name: name.trim(),
       amount: Number(cost),
       billingCycle,
+      ...(isDaily ? { intervalDays: INTERVAL_DAYS.indexOf(interval) + 1 } : {}),
       category,
       ...(isEdit || needsDate ? { nextBillingDate: toIso(date) } : {}),
       status: keyFromLabel(STATUS_LABELS, status) ?? "ACTIVE",
@@ -112,6 +118,12 @@ export default function SubscriptionForm({
 
   return (
     <View style={styles.form}>
+        <Select
+        label="Category"
+        value={category}
+        options={categories}
+        onChange={setCategory}
+      />
       <Input
         label="Name"
         value={name}
@@ -134,12 +146,14 @@ export default function SubscriptionForm({
         options={BILLING_CYCLES}
         onChange={setCycle}
       />
-      <Select
-        label="Category"
-        value={category}
-        options={categories}
-        onChange={setCategory}
-      />
+      {isDaily && (
+        <Select
+          label="Repeat every"
+          value={interval}
+          options={INTERVAL_DAYS}
+          onChange={setInterval}
+        />
+      )}
       <DatePicker
         label="Next renewal date"
         value={date}

@@ -18,6 +18,7 @@ const SubscriptionDetails = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const { data: subscription, isPending, isError, error, refetch } = useSubscription(id);
   const deleteSubscription = useDeleteSubscription(id);
+  const statusColor = subscription?.status === "ACTIVE" ? "#16A34A" : "red";
   const colors = useColors();
   const notFound = error instanceof ApiError && error.status === 404;
   const visual = subscription
@@ -61,7 +62,7 @@ const SubscriptionDetails = () => {
                 style={{ width: "25%" }}
                 title="Back"
                 icon="arrow-back"
-                onPress={() => router.back()}
+                onPress={() => router.replace("/dashboard/subscriptions")}
               />
               <Text style={[styles.subscriptionDetailsTitle, { color: colors.text }]}>
                 Subscription Details
@@ -93,14 +94,12 @@ const SubscriptionDetails = () => {
             <Text style={[styles.subscriptionName, { color: colors.text }]}>
               {subscription.name}
             </Text>
-            <Text
-              style={[
-                styles.status,
-                { color: subscription.status === "ACTIVE" ? "green" : "red" },
-              ]}
-            >
-              {subscription.status?.toLowerCase()}
-            </Text>
+            <View style={styles.statusRow}>
+              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+              <Text style={[styles.status, { color: statusColor }]}>
+                {subscription.status?.toLowerCase()}
+              </Text>
+            </View>
           </View>
           <SubscriptionDetailsCard subscription={subscription} />
           <View style={styles.removeButtonContainer}>
@@ -144,11 +143,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 16,
   },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginVertical: 8,
+    marginBottom: 24,
+  },
+  statusDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
   status: {
     fontSize: 16,
     fontWeight: "semibold",
-    marginVertical: 8,
-    marginBottom: 24,
   },
   detailsContainer: {
     flex: 1,

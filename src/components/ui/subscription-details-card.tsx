@@ -1,5 +1,5 @@
 import type { Subscription } from '@/feature/subscriptions/types'
-import { BILLING_CYCLE_LABELS, formatDate } from '@/feature/subscriptions/helpers'
+import { billingCycleText, formatDate } from '@/feature/subscriptions/helpers'
 import { useCurrencyFormatter } from '@/feature/preferences/preferences-store'
 import { useColors } from '@/feature/theme/theme-store'
 import { StyleSheet, View } from 'react-native'
@@ -10,7 +10,7 @@ const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription 
   const formatMoney = useCurrencyFormatter()
   const rows = [
     { label: "Cost", value: formatMoney(subscription.amount, subscription.currency) },
-    { label: "Billing Cycle", value: BILLING_CYCLE_LABELS[subscription.billingCycle] },
+    { label: "Billing Cycle", value: billingCycleText(subscription.billingCycle, subscription.intervalDays) },
     { label: "Category", value: subscription.category },
     { label: "Next Renewal Date", value: formatDate(subscription.nextBillingDate) },
   ]

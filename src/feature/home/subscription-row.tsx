@@ -2,7 +2,7 @@ import AppText from "@/components/ui/app-text";
 import { spacing } from "@/styles/colors";
 import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import {
-  BILLING_CYCLE_SUFFIX,
+  billingSuffix,
   daysUntil,
   getSubscriptionVisual,
   renewalLabel,
@@ -15,7 +15,9 @@ import { Pressable, StyleSheet, View } from "react-native";
 type Props = { subscription: Subscription; showDivider?: boolean; onPress?: () => void };
 
 export default function SubscriptionRow({ subscription, showDivider, onPress }: Props) {
-  const { name, amount, currency, billingCycle, category, nextBillingDate } = subscription;
+  const { name, amount, currency, billingCycle, intervalDays, category, nextBillingDate, status } =
+    subscription;
+  const statusColor = status === "ACTIVE" ? "#16A34A" : status === "PAUSED" ? "#F59E0B" : "#DC2626";
   const { icon, color } = getSubscriptionVisual(name, category);
   const colors = useColors();
   const formatMoney = useCurrencyFormatter();
@@ -33,8 +35,16 @@ export default function SubscriptionRow({ subscription, showDivider, onPress }: 
         <AppText variant="muted">{renewalLabel(daysUntil(nextBillingDate))}</AppText>
       </View>
       <View style={styles.price}>
+        {status && (
+          <View style={styles.status}>
+            <View style={[styles.dot, { backgroundColor: statusColor }]} />
+            <AppText variant="muted" color={statusColor} style={styles.statusText}>
+              {status.toLowerCase()}
+            </AppText>
+          </View>
+        )}
         <AppText variant="title">{formatMoney(amount, currency)}</AppText>
-        <AppText variant="muted">{BILLING_CYCLE_SUFFIX[billingCycle]}</AppText>
+        <AppText variant="muted">{billingSuffix(billingCycle, intervalDays)}</AppText>
       </View>
     </Pressable>
   );
@@ -57,4 +67,7 @@ const styles = StyleSheet.create({
   },
   info: { flex: 1, gap: 2 },
   price: { alignItems: "flex-end", gap: 2 },
+  status: { flexDirection: "row", alignItems: "center", gap: 4 },
+  statusText: { fontSize: 12 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
 });

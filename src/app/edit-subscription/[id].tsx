@@ -34,6 +34,14 @@ export default function EditSubscription() {
     if (values.billingCycle !== subscription.billingCycle) {
       changes.billingCycle = values.billingCycle;
     }
+    if (
+      values.billingCycle === "DAILY" &&
+      values.intervalDays !== undefined &&
+      (values.intervalDays !== subscription.intervalDays ||
+        values.billingCycle !== subscription.billingCycle)
+    ) {
+      changes.intervalDays = values.intervalDays;
+    }
     if (values.category !== subscription.category) changes.category = values.category;
     if (
       values.nextBillingDate &&

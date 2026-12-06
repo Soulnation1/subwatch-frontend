@@ -1,4 +1,5 @@
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
+import { setCurrentPath } from "@/lib/current-path";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
 import { Platform } from "react-native";
@@ -34,6 +35,9 @@ export default function RootLayout() {
     setReady(true);
     if (openedFromResetLink) SplashScreen.hide();
   }, []);
+
+  const pathname = usePathname();
+  useEffect(() => setCurrentPath(pathname), [pathname]);
 
   const handleFinish = useCallback(() => setSplashDone(true), []);
   const handleLayout = useCallback(() => SplashScreen.hide(), []);
