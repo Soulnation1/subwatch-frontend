@@ -15,7 +15,7 @@ type Props = {
   onLayout: () => void;
 };
 
-const SPLASH_DURATION_MS = 5000;
+const SPLASH_DURATION_MS = 2500;
 
 export default function AnimatedSplash({ onFinish, onLayout }: Props) {
   const colors = useColors();

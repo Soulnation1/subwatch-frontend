@@ -16,15 +16,16 @@ import { StatusBar } from "expo-status-bar";
 
 SplashScreen.preventAutoHideAsync();
 
-// Opened from a password reset email: go straight to the form, no splash.
-const openedFromResetLink =
+// The splash only shows in the native app and the installed PWA, not in a normal browser tab.
+const skipSplash =
   Platform.OS === "web" &&
   typeof window !== "undefined" &&
-  window.location.pathname.replace(/\/+$/, "") === "/reset-password";
+  !window.matchMedia?.("(display-mode: standalone)").matches &&
+  !(window.navigator as Navigator & { standalone?: boolean }).standalone;
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
-  const [splashDone, setSplashDone] = useState(openedFromResetLink);
+  const [splashDone, setSplashDone] = useState(skipSplash);
   const hydrated = useThemeHydrated();
   const accountHydrated = useStoreHydrated(useAccountStore);
   const sessionHydrated = useStoreHydrated(useSessionStore);
@@ -33,7 +34,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     setReady(true);
-    if (openedFromResetLink) SplashScreen.hide();
+    if (skipSplash) SplashScreen.hide();
   }, []);
 
   const pathname = usePathname();
