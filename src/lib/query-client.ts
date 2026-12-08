@@ -1,13 +1,14 @@
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/toast";
+import type { DashboardData } from "@/feature/dashboard/dashboard-api";
 import { ApiError } from "./api";
 
 export const queryClient = new QueryClient({
-  // Runs once per query after retries are exhausted.
+  // Runs once per successful fetch of the dashboard.
   queryCache: new QueryCache({
-    onError: (error) => {
-      if (error instanceof ApiError && error.code === "EXCHANGE_RATE_UNAVAILABLE") {
-        toast.error(error.message);
+    onSuccess: (data, query) => {
+      if (query.queryKey[0] === "dashboard" && (data as DashboardData).ratesUnavailable) {
+        toast.error("Real-time exchange rates aren't available right now.");
       }
     },
   }),
