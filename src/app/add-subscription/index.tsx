@@ -13,6 +13,11 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 
+const goBack = () => {
+  if (router.canGoBack()) router.back();
+  else router.replace("/dashboard");
+};
+
 export default function AddSubscription() {
   const currency = usePreferencesStore((s) => s.currency);
   const createSubscription = useCreateSubscription();
@@ -26,7 +31,7 @@ export default function AddSubscription() {
     createSubscription.mutate(input, {
       onSuccess: () => {
         toast.success("Subscription added");
-        router.back();
+        goBack();
       },
       onError: (e) =>
         toast.error(
@@ -52,7 +57,7 @@ export default function AddSubscription() {
           style={{ width: "25%" }}
           title="Back"
           icon="arrow-back"
-          onPress={() => router.back()}
+          onPress={() => goBack()}
         />
         <AppText variant="title" style={{ marginLeft: 35 }}>
           Add Subscription

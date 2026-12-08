@@ -21,6 +21,10 @@ import { View } from "react-native";
 
 export default function EditSubscription() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace({ pathname: "/dashboard/subscription-details/[id]", params: { id } });
+  };
   const { data: subscription, isPending, isError, error, refetch } = useSubscription(id);
   const updateSubscription = useUpdateSubscription(id);
   const [pendingChanges, setPendingChanges] = useState<UpdateSubscriptionInput | null>(null);
@@ -52,7 +56,7 @@ export default function EditSubscription() {
     if (values.status !== (subscription.status ?? "ACTIVE")) changes.status = values.status;
 
     if (Object.keys(changes).length === 0) {
-      router.back();
+      goBack();
       return;
     }
 
@@ -67,7 +71,7 @@ export default function EditSubscription() {
     updateSubscription.mutate(changes, {
       onSuccess: () => {
         toast.success("Subscription updated");
-        router.back();
+        goBack();
       },
       onError: (e) =>
         toast.error(
@@ -92,7 +96,7 @@ export default function EditSubscription() {
           style={{ width: "25%" }}
           title="Back"
           icon="arrow-back"
-          onPress={() => router.back()}
+          onPress={() => goBack()}
         />
         <AppText variant="title" style={{ marginLeft: 35 }}>
           Edit Subscription
