@@ -9,6 +9,7 @@ import ScreenHeader from "@/components/ui/screen-header";
 import Tabs from "@/components/ui/tabs";
 import { CHART_COLORS, projectMonthlySpend } from "@/feature/dashboard/analytics-helpers";
 import { useDashboard } from "@/feature/dashboard/use-dashboard";
+import { STATUS_COLORS } from "@/feature/subscriptions/helpers";
 import { spacing } from "@/styles/colors";
 import { useCurrencyFormatter } from "@/feature/preferences/preferences-store";
 import { useColors } from "@/feature/theme/theme-store";
@@ -36,6 +37,14 @@ export default function Analytics() {
   const currency = data?.user.currency;
 
   const max = categories[0]?.amount ?? 1;
+
+  const statusSlices = [
+    { label: "Active", value: data?.activeSubscriptions ?? 0, color: STATUS_COLORS.ACTIVE },
+    { label: "Paused", value: data?.pausedSubscriptions ?? 0, color: STATUS_COLORS.PAUSED },
+    { label: "Cancelled", value: data?.cancelledSubscriptions ?? 0, color: STATUS_COLORS.CANCELLED },
+  ]
+    .filter((slice) => slice.value > 0)
+    .map((slice) => ({ ...slice, label: `${slice.label} (${slice.value})` }));
 
   const monthlyBars = useMemo(
     () =>
@@ -102,6 +111,16 @@ export default function Analytics() {
                 color: CHART_COLORS[i % CHART_COLORS.length],
               }))}
             />
+          )}
+        </Card>
+        <Card style={styles.chartCard}>
+          <AppText variant="title" style={styles.chartTitle}>
+            Subscriptions by status
+          </AppText>
+          {statusSlices.length === 0 ? (
+            <EmptyState message="No subscriptions yet" />
+          ) : (
+            <DonutChart label="Subscriptions by status chart" slices={statusSlices} />
           )}
         </Card>
         <Card style={styles.chartCard}>

@@ -69,6 +69,16 @@ export default function Dashboard() {
               title="Next payment"
               value={data.nextPayment ? String(data.nextPayment.daysRemaining) : "—"}
               unit={data.nextPayment ? "days" : undefined}
+              note={
+                data.overdueCount > 0
+                  ? `${data.overdueCount} ${data.overdueCount === 1 ? "payment" : "payments"} overdue`
+                  : undefined
+              }
+              onNotePress={() =>
+                data.overdueCount === 1
+                  ? handleSubscriptionDetails(data.overdueIds[0])
+                  : router.push("/dashboard/subscriptions")
+              }
             />
           </View>
 

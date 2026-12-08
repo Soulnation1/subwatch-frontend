@@ -7,6 +7,8 @@ export type DashboardData = {
   activeSubscriptions: number;
   pausedSubscriptions: number;
   cancelledSubscriptions: number;
+  overdueCount: number;
+  overdueIds: string[];
   activePlans: {
     id: string;
     name: string;

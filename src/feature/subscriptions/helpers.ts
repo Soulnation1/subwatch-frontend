@@ -1,4 +1,4 @@
-import type { BillingCycle, SubscriptionIcon } from "./types";
+import type { BillingCycle, Subscription, SubscriptionIcon, SubscriptionStatus } from "./types";
 
 export const BILLING_CYCLE_LABELS: Record<BillingCycle, string> = {
   DAILY: "Daily",
@@ -61,6 +61,29 @@ export const renewalLabel = (days: number) => {
   if (days === 0) return "Renews today";
   if (days === 1) return "Renews tomorrow";
   return `Renews in ${days} days`;
+};
+
+export const STATUS_COLORS: Record<SubscriptionStatus, string> = {
+  ACTIVE: "#16A34A",
+  PAUSED: "#F59E0B",
+  CANCELLED: "#DC2626",
+};
+
+export const OVERDUE_COLOR = "#DC2626";
+
+type DueInfo = Pick<Subscription, "nextBillingDate" | "status">;
+
+// Only active subscriptions can be overdue; a missing status means active.
+export const isOverdue = ({ nextBillingDate, status }: DueInfo) =>
+  (status ?? "ACTIVE") === "ACTIVE" && daysUntil(nextBillingDate) < 0;
+
+export const subscriptionStatusColor = (subscription: DueInfo) =>
+  isOverdue(subscription) ? OVERDUE_COLOR : STATUS_COLORS[subscription.status ?? "ACTIVE"];
+
+export const subscriptionStatusLabel = (subscription: DueInfo) => {
+  if (subscription.status === "CANCELLED") return "Cancelled";
+  if (subscription.status === "PAUSED") return "Paused";
+  return renewalLabel(daysUntil(subscription.nextBillingDate));
 };
 
 export const formatDate = (isoDate: string) =>

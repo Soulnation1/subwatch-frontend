@@ -1,10 +1,18 @@
 import AppText from "@/components/ui/app-text";
 import Card from "@/components/ui/card";
-import { StyleSheet, View } from "react-native";
+import { OVERDUE_COLOR } from "@/feature/subscriptions/helpers";
+import { Pressable, StyleSheet, View } from "react-native";
 
-type Props = { title: string; value: string; unit?: string };
+type Props = {
+  title: string;
+  value: string;
+  unit?: string;
+  // Small red warning under the value; pressable when onNotePress is set.
+  note?: string;
+  onNotePress?: () => void;
+};
 
-export default function PaymentMetricsCard({ title, value, unit }: Props) {
+export default function PaymentMetricsCard({ title, value, unit, note, onNotePress }: Props) {
   return (
     <Card style={styles.card}>
       <AppText variant="muted">{title}</AppText>
@@ -12,6 +20,17 @@ export default function PaymentMetricsCard({ title, value, unit }: Props) {
         <AppText style={styles.value}>{value}</AppText>
         {unit && <AppText style={styles.unit}>{unit}</AppText>}
       </View>
+      {note && (
+        <Pressable
+          onPress={onNotePress}
+          disabled={!onNotePress}
+          accessibilityRole={onNotePress ? "link" : undefined}
+        >
+          <AppText variant="muted" color={OVERDUE_COLOR} style={styles.note}>
+            {note}
+          </AppText>
+        </Pressable>
+      )}
     </Card>
   );
 }
@@ -21,4 +40,5 @@ const styles = StyleSheet.create({
   valueRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   value: { fontSize: 36, fontWeight: "800" },
   unit: { fontSize: 18, fontWeight: "700" },
+  note: { fontSize: 13, fontWeight: "700" },
 });

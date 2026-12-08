@@ -4,9 +4,11 @@ import ErrorState from "@/components/ui/error-state";
 import Loader from "@/components/ui/loader";
 import ScreenHeader from "@/components/ui/screen-header";
 import SubscriptionRow from "@/feature/home/subscription-row";
+import { isOverdue } from "@/feature/subscriptions/helpers";
 import { useSubscriptions } from "@/feature/subscriptions/use-subscriptions";
 import { useColors } from "@/feature/theme/theme-store";
 import { router } from "expo-router";
+import { useMemo } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View, RefreshControl, ScrollView } from "react-native";
 import Button from "@/components/ui/button";
@@ -23,6 +25,13 @@ export default function Subscriptions() {
   const colors = useColors();
   const { data: subscriptions, isPending, isError, error, refetch } = useSubscriptions();
   const activeCount = subscriptions?.filter((item) => item.status === "ACTIVE").length ?? 0;
+  const sorted = useMemo(
+    () =>
+      [...(subscriptions ?? [])].sort(
+        (a, b) => Number(isOverdue(b)) - Number(isOverdue(a)),
+      ),
+    [subscriptions],
+  );
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false} refreshControl={
@@ -65,11 +74,11 @@ export default function Subscriptions() {
                />
              </View>
             ) : (
-              subscriptions.map((subscription, index) => (
+              sorted.map((subscription, index) => (
                 <SubscriptionRow
                   key={subscription.id}
                   subscription={subscription}
-                  showDivider={index < subscriptions.length - 1}
+                  showDivider={index < sorted.length - 1}
                   onPress={() => handleSubscriptionDetails(subscription.id)}
                 />
               ))

@@ -1,26 +1,39 @@
 import type { Subscription } from '@/feature/subscriptions/types'
-import { billingCycleText, formatDate } from '@/feature/subscriptions/helpers'
+import { billingCycleText, formatDate, isOverdue, OVERDUE_COLOR } from '@/feature/subscriptions/helpers'
 import { useCurrencyFormatter } from '@/feature/preferences/preferences-store'
 import { useColors } from '@/feature/theme/theme-store'
 import { StyleSheet, View } from 'react-native'
 import AppText from './app-text'
 
+const renewalValue = (subscription: Subscription) => {
+  if (subscription.status === "CANCELLED") return "—"
+  if (subscription.status === "PAUSED") return "Paused"
+  return formatDate(subscription.nextBillingDate)
+}
+
 const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription }) => {
   const colors = useColors()
   const formatMoney = useCurrencyFormatter()
-  const rows = [
+  const rows: { label: string; value: string; color?: string }[] = [
     { label: "Cost", value: formatMoney(subscription.amount, subscription.currency) },
     { label: "Billing Cycle", value: billingCycleText(subscription.billingCycle, subscription.intervalDays) },
     { label: "Category", value: subscription.category },
-    { label: "Next Renewal Date", value: formatDate(subscription.nextBillingDate) },
+    {
+      label: "Next Renewal Date",
+      value: renewalValue(subscription),
+      color: isOverdue(subscription) ? OVERDUE_COLOR : undefined,
+    },
+    ...(subscription.lastRenewedAt
+      ? [{ label: "Last Renewed", value: formatDate(subscription.lastRenewedAt) }]
+      : []),
   ]
 
   return (
     <View style={[styles.subscriptionDetailsCard, { backgroundColor: colors.card, shadowColor: colors.primary }]}>
-      {rows.map(({ label, value }) => (
+      {rows.map(({ label, value, color }) => (
         <View key={label} style={styles.subscriptionDetailItem}>
           <AppText variant="body">{label}</AppText>
-          <AppText variant="body" style={styles.subscriptionValue}>
+          <AppText variant="body" color={color} style={styles.subscriptionValue}>
             {value}
           </AppText>
         </View>

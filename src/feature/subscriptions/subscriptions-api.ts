@@ -30,3 +30,6 @@ export const updateSubscription = async (id: string, changes: UpdateSubscription
 export const deleteSubscription = async (id: string) => {
   await api(`/api/subscriptions/${id}`, { method: "DELETE" });
 };
+
+export const renewSubscription = async (id: string) =>
+  fromDto(await api<SubscriptionDto>(`/api/subscriptions/${id}/renew`, { method: "POST" }));

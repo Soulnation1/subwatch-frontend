@@ -4,6 +4,7 @@ import {
   deleteSubscription,
   getSubscription,
   getSubscriptions,
+  renewSubscription,
   updateSubscription,
 } from "./subscriptions-api";
 import type { UpdateSubscriptionInput } from "./types";
@@ -30,6 +31,17 @@ export const useUpdateSubscription = (id: string) => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: subscriptionKeys.all });
       queryClient.invalidateQueries({ queryKey: subscriptionKeys.detail(id) });
+      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
+};
+
+export const useRenewSubscription = (id: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => renewSubscription(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: subscriptionKeys.all });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     },
   });

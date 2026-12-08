@@ -142,7 +142,15 @@ export default function SubscriptionForm({
     if (!cost.trim() || Number.isNaN(Number(cost)) || Number(cost) <= 0) {
       next.cost = "Enter a valid amount";
     }
-    if ((isEdit || needsDate) && !isValidDate(date)) next.renewal = "Select a renewal date";
+    if ((isEdit || needsDate) && !isValidDate(date)) {
+      next.renewal = "Select a renewal date";
+    } else if (
+      (isEdit || needsDate) &&
+      date < formatDay(new Date()) &&
+      date !== initial?.nextBillingDate.slice(0, 10)
+    ) {
+      next.renewal = "Renewal date can't be in the past";
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -199,12 +207,17 @@ export default function SubscriptionForm({
         label="Next renewal date"
         value={date}
         onChange={setDate}
-        minimumDate={isEdit ? undefined : new Date()}
-        disabled={!isEdit && !needsDate}
+        minimumDate={new Date()}
+        disabled={(!isEdit && !needsDate) || (isEdit && status !== STATUS_LABELS.ACTIVE)}
         error={errors.renewal}
       />
       {isEdit && (
-        <Select label="Status" value={status} options={STATUSES} onChange={setStatus} />
+        <Select
+          label="Status"
+          value={status}
+          options={initial?.status === "CANCELLED" ? [STATUS_LABELS.ACTIVE, STATUS_LABELS.CANCELLED] : STATUSES}
+          onChange={setStatus}
+        />
       )}
       <Button
         variant="solid"

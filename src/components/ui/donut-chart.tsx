@@ -6,9 +6,14 @@ import AppText from "./app-text";
 
 export type DonutSlice = { label: string; value: number; color: string };
 
-type Props = { slices: DonutSlice[]; size?: number; thickness?: number };
+type Props = { slices: DonutSlice[]; size?: number; thickness?: number; label?: string };
 
-export default function DonutChart({ slices, size = 160, thickness = 22 }: Props) {
+export default function DonutChart({
+  slices,
+  size = 160,
+  thickness = 22,
+  label = "Spending by category chart",
+}: Props) {
   const colors = useColors();
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   const radius = (size - thickness) / 2;
@@ -17,7 +22,7 @@ export default function DonutChart({ slices, size = 160, thickness = 22 }: Props
 
   return (
     <View style={styles.wrap}>
-      <Svg width={size} height={size} accessibilityLabel="Spending by category chart">
+      <Svg width={size} height={size} accessibilityLabel={label}>
         <G>
           <Circle
             cx={size / 2}

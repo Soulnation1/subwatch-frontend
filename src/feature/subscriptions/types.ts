@@ -14,6 +14,7 @@ export type Subscription = {
   category: string;
   nextBillingDate: string;
   status?: SubscriptionStatus;
+  lastRenewedAt?: string | null;
 };
 
 // Prisma serializes Decimal columns as strings.
