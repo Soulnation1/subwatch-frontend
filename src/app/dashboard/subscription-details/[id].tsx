@@ -191,6 +191,13 @@ const SubscriptionDetails = () => {
               )}
           </View>
           {menuOpen && subscription && (
+            <Pressable
+              accessibilityLabel="Close menu"
+              onPress={() => setMenuOpen(false)}
+              style={styles.menuBackdrop}
+            />
+          )}
+          {menuOpen && subscription && (
             <View
               style={[
                 styles.menu,
@@ -354,9 +361,8 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 10,
     elevation: 6,
-    flexDirection: "row",
-    gap: 4,
-    padding: 8,
+    minWidth: 140,
+    padding: 6,
     borderRadius: 14,
     borderWidth: 1,
     shadowColor: "#000",
@@ -364,7 +370,15 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
   },
-  menuItem: { alignItems: "center", gap: 4, paddingVertical: 6, paddingHorizontal: 12 },
+  menuBackdrop: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, zIndex: 9, elevation: 5 },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+  },
   menuItemDisabled: { opacity: 0.5 },
-  menuLabel: { fontSize: 12, fontWeight: "600" },
+  menuLabel: { fontSize: 15, fontWeight: "600" },
 });
