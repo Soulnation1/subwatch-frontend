@@ -53,7 +53,7 @@ function FaqItem({ question, answer }: (typeof FAQS)[number]) {
         <AppText variant="title" style={styles.faqQuestion}>
           {question}
         </AppText>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={16} color={colors.textMuted} />
+        <Ionicons name={open ? "remove" : "add"} size={16} color={colors.textMuted} />
       </View>
       {open && (
         <AppText variant="muted" style={styles.faqAnswer}>

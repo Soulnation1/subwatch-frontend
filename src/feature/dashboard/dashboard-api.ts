@@ -1,4 +1,4 @@
-import { api } from "@/lib/api";
+import { ApiError, api } from "@/lib/api";
 import type { BillingCycle, SubscriptionStatus } from "@/feature/subscriptions/types";
 
 export type DashboardData = {
@@ -33,4 +33,13 @@ export type DashboardData = {
   spendingByCategory: { category: string; amount: number }[];
 };
 
-export const getDashboard = () => api<DashboardData>("/api/dashboard");
+const EXCHANGE_RATE_UNAVAILABLE_MESSAGE =
+  "Real-time exchange rates aren't available right now.";
+
+export const getDashboard = () =>
+  api<DashboardData>("/api/dashboard").catch((e: unknown) => {
+    if (e instanceof ApiError && e.code === "EXCHANGE_RATE_UNAVAILABLE") {
+      throw new ApiError(EXCHANGE_RATE_UNAVAILABLE_MESSAGE, e.status, e.details, e.code);
+    }
+    throw e;
+  });

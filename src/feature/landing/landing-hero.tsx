@@ -6,7 +6,7 @@ import { L, useBreakpoint } from "./landing-theme";
 import { Container, CtaButton, CtaLink, Eyebrow, Glow, Heading } from "./landing-ui";
 import PhoneFrame, { SCREENSHOTS } from "./phone-frame";
 
-const FACTS = ["6 display currencies", "5 billing cycles", "Light and dark themes"];
+const FACTS = ["multiple display currencies", "multiple billing cycles", "customize themes to your taste"];
 
 export default function LandingHero({ onSeeHow }: { onSeeHow: () => void }) {
   const { width, isMobile, isDesktop } = useBreakpoint();
@@ -28,9 +28,7 @@ export default function LandingHero({ onSeeHow }: { onSeeHow: () => void }) {
           entering={FadeInDown.duration(600)}
           style={{ flex: isDesktop ? 1.2 : undefined, alignItems: isDesktop ? "flex-start" : "center", gap: 22 }}
         >
-          <View style={{ alignSelf: isDesktop ? "flex-start" : "center" }}>
-            <Eyebrow label="Subscription tracker for your phone" dark />
-          </View>
+          
           <Heading
             level={1}
             style={[

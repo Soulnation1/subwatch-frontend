@@ -100,9 +100,14 @@ export default function LandingShowcase() {
       <Glow color={L.glow} cx="80%" cy="55%" r="40%" opacity={0.18} />
       <Container>
         <SectionHeader
-          eyebrow="Inside the app"
+          eyebrow="Explore the app"
           title="See SubWatch in action"
-          body="Real screens from the SubWatch app. Pick one to take a closer look."
+          body={
+            <>
+              Real screens from the SubWatch app.{" "}
+              <Text style={styles.highlight}>Pick one to take a closer look.</Text>
+            </>
+          }
         />
 
         <View style={{ flexDirection: isDesktop ? "row" : "column", alignItems: "center", gap: isDesktop ? 64 : 28 }}>
@@ -141,6 +146,7 @@ export default function LandingShowcase() {
 }
 
 const styles = StyleSheet.create({
+  highlight: { fontWeight: "700", color: L.brand },
   section: { backgroundColor: L.surface, overflow: "hidden" },
   tabRow: {
     flexDirection: "row",

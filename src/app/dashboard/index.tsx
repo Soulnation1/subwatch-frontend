@@ -68,7 +68,7 @@ export default function Dashboard() {
             <PaymentMetricsCard
               title="Next payment"
               value={data.nextPayment ? String(data.nextPayment.daysRemaining) : "—"}
-              unit={data.nextPayment ? "days" : undefined}
+              unit={data.nextPayment ? (data.nextPayment.daysRemaining === 1 ? "day" : "days") : undefined}
               note={
                 data.overdueCount > 0
                   ? `${data.overdueCount} ${data.overdueCount === 1 ? "payment" : "payments"} overdue`

@@ -31,6 +31,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: spacing.md,
   },
-  action: { flexDirection: "row", alignItems: "center" },
+  action: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    paddingLeft: 10,
+    marginVertical: -10,
+    marginLeft: -10,
+  },
   actionText: { fontSize: 16 },
 });

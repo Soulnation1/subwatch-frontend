@@ -27,7 +27,9 @@ const STATUS_LABELS: Record<SubscriptionStatus, string> = {
   CANCELLED: "Cancelled",
 };
 const STATUSES = Object.values(STATUS_LABELS);
-
+// The database column holds at most 10 digits before the decimal point.
+const MAX_AMOUNT = 9_999_999_999.99;
+const AMOUNT_TOO_LARGE = "Amount is too large";
 export type SubscriptionFormValues = {
   name: string;
   amount: number;
@@ -141,6 +143,8 @@ export default function SubscriptionForm({
     if (!name.trim()) next.name = "Enter a name";
     if (!cost.trim() || Number.isNaN(Number(cost)) || Number(cost) <= 0) {
       next.cost = "Enter a valid amount";
+    } else if (Number(cost) > MAX_AMOUNT) {
+      next.cost = AMOUNT_TOO_LARGE;
     }
     if ((isEdit || needsDate) && !isValidDate(date)) {
       next.renewal = "Select a renewal date";
@@ -187,7 +191,7 @@ export default function SubscriptionForm({
         onChangeText={setCost}
         placeholder="Amount"
         keyboardType="decimal-pad"
-        error={errors.cost}
+        error={Number(cost) > MAX_AMOUNT ? AMOUNT_TOO_LARGE : errors.cost}
       />
       <Select
         label="Billing cycle"

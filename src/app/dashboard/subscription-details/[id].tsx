@@ -245,7 +245,7 @@ const SubscriptionDetails = () => {
             >
               <Ionicons name={visual?.icon} size={24} color="#fff" />
             </View>
-            <Text style={[styles.subscriptionName, { color: colors.text }]}>
+            <Text style={[styles.subscriptionName, { color: colors.text }]} numberOfLines={3}>
               {subscription.name}
             </Text>
             <View style={styles.statusRow}>
@@ -319,6 +319,8 @@ const styles = StyleSheet.create({
   subscriptionName: {
     fontSize: 24,
     fontWeight: "bold",
+    textAlign: "center",
+    alignSelf: "stretch",
   },
   info: {
     alignItems: "center",

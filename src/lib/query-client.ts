@@ -1,7 +1,16 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { toast } from "@/components/ui/toast";
 import { ApiError } from "./api";
 
 export const queryClient = new QueryClient({
+  // Runs once per query after retries are exhausted.
+  queryCache: new QueryCache({
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === "EXCHANGE_RATE_UNAVAILABLE") {
+        toast.error(error.message);
+      }
+    },
+  }),
   defaultOptions: {
     queries: {
       staleTime: 60_000,

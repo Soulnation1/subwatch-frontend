@@ -32,8 +32,8 @@ const SubscriptionDetailsCard = ({ subscription }: { subscription: Subscription 
     <View style={[styles.subscriptionDetailsCard, { backgroundColor: colors.card, shadowColor: colors.primary }]}>
       {rows.map(({ label, value, color }) => (
         <View key={label} style={styles.subscriptionDetailItem}>
-          <AppText variant="body">{label}</AppText>
-          <AppText variant="body" color={color} style={styles.subscriptionValue}>
+          <AppText variant="body" style={styles.subscriptionLabel}>{label}</AppText>
+          <AppText variant="body" color={color} style={styles.subscriptionValue} numberOfLines={2}>
             {value}
           </AppText>
         </View>
@@ -51,15 +51,22 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  subscriptionLabel: {
+    flexShrink: 0,
+  },
   subscriptionValue: {
     fontSize: 14,
     fontWeight: "bold",
+    flexShrink: 1,
+    minWidth: 0,
+    textAlign: "right",
   },
   subscriptionDetailItem: {
     marginBottom: 16,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 12,
   },
 })
 

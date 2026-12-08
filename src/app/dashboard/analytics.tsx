@@ -88,7 +88,7 @@ export default function Analytics() {
         <AppText variant="eyebrow">
           {period === "yearly" ? "Projected yearly cost" : "Total monthly cost"}
         </AppText>
-        <AppText variant="brand" style={styles.total}>
+        <AppText variant="brand" style={styles.total} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
           {formatMoney(total, currency)}
         </AppText>
         <AppText variant="muted">
@@ -141,10 +141,12 @@ export default function Analytics() {
       {categories.map(({ name, amount }) => (
         <View key={name} style={styles.categoryRow}>
           <View style={styles.categoryHeader}>
-            <AppText variant="body" style={styles.categoryName}>
+            <AppText variant="body" style={styles.categoryName} numberOfLines={1}>
               {name}
             </AppText>
-            <AppText variant="body">{formatMoney(amount, currency)}</AppText>
+            <AppText variant="body" style={styles.categoryAmount} numberOfLines={1}>
+              {formatMoney(amount, currency)}
+            </AppText>
           </View>
           <View style={[styles.track, { backgroundColor: colors.border }]}>
             <View
@@ -173,11 +175,12 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     marginTop: spacing.md,
   },
-  total: { fontSize: 36 },
+  total: { fontSize: 36, alignSelf: "stretch", textAlign: "center" },
   sectionTitle: { marginTop: spacing.lg, marginBottom: spacing.sm, fontSize: 16 },
   categoryRow: { marginBottom: spacing.md, gap: 6 },
-  categoryHeader: { flexDirection: "row", justifyContent: "space-between" },
-  categoryName: { fontWeight: "700", fontSize: 14 },
+  categoryHeader: { flexDirection: "row", justifyContent: "space-between", gap: spacing.md },
+  categoryName: { fontWeight: "700", fontSize: 14, flex: 1, minWidth: 0 },
+  categoryAmount: { flexShrink: 0, maxWidth: "55%" },
   track: {
     height: 8,
     borderRadius: 4,

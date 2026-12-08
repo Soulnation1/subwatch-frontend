@@ -55,5 +55,5 @@ const styles = StyleSheet.create({
   column: { flex: 1, justifyContent: "flex-end" },
   bar: { width: "100%", borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   labels: { flexDirection: "row", gap: 4 },
-  label: { flex: 1, textAlign: "center", fontSize: 10 },
+  label: { flex: 1, textAlign: "center", fontSize: 11 },
 });

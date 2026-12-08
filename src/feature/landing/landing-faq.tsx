@@ -50,7 +50,7 @@ function FaqItem({ q, a, open, onToggle, index }: { q: string; a: string; open: 
         >
           <Text style={styles.qText}>{q}</Text>
           <View style={[styles.chevron, open && { backgroundColor: L.brand, transform: [{ rotate: "180deg" }] }, webTransition]}>
-            <Ionicons name="chevron-down" size={16} color={open ? L.white : L.brand} />
+            <Ionicons name={open ? "remove" : "add"} size={16} color={open ? L.white : L.brand} />
           </View>
         </Pressable>
       </View>

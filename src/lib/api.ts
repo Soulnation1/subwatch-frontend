@@ -11,6 +11,7 @@ export class ApiError extends Error {
     message: string,
     public status: number,
     public details?: ApiErrorDetail[],
+    public code?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -18,9 +19,10 @@ export class ApiError extends Error {
 }
 
 // The backend wraps every response as { success, message, data? } and
-// failures as { success: false, message, errors? }.
+// failures as { success: false, code?, message, errors? }.
 type ApiEnvelope<T> = {
   success: boolean;
+  code?: string;
   message?: string;
   data?: T;
   errors?: ApiErrorDetail[];
@@ -70,6 +72,7 @@ export async function api<T = undefined>(
       payload?.message ?? "Something went wrong. Please try again.",
       response.status,
       payload?.errors,
+      payload?.code,
     );
   }
 

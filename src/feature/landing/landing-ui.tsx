@@ -67,7 +67,7 @@ export function SectionHeader({
 }: {
   eyebrow: string;
   title: string;
-  body?: string;
+  body?: React.ReactNode;
   dark?: boolean;
 }) {
   const { isMobile } = useBreakpoint();

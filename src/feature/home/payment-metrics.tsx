@@ -17,7 +17,14 @@ export default function PaymentMetricsCard({ title, value, unit, note, onNotePre
     <Card style={styles.card}>
       <AppText variant="muted">{title}</AppText>
       <View style={styles.valueRow}>
-        <AppText style={styles.value}>{value}</AppText>
+        <AppText
+          style={styles.value}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.5}
+        >
+          {value}
+        </AppText>
         {unit && <AppText style={styles.unit}>{unit}</AppText>}
       </View>
       {note && (
@@ -36,9 +43,9 @@ export default function PaymentMetricsCard({ title, value, unit, note, onNotePre
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, gap: 8 },
-  valueRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
-  value: { fontSize: 36, fontWeight: "800" },
-  unit: { fontSize: 18, fontWeight: "700" },
+  card: { flex: 1, minWidth: 0, gap: 8 },
+  valueRow: { flexDirection: "row", alignItems: "baseline", gap: 6, minWidth: 0 },
+  value: { fontSize: 36, fontWeight: "800", flexShrink: 1, minWidth: 0 },
+  unit: { fontSize: 18, fontWeight: "700", flexShrink: 0 },
   note: { fontSize: 13, fontWeight: "700" },
 });
