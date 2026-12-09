@@ -12,6 +12,8 @@ const MAX_AMOUNT_SIZE = 48;
 const MIN_AMOUNT_SIZE = 24;
 // Approximate glyph width of the bold amount, as a fraction of its font size.
 const GLYPH_WIDTH = 0.62;
+// Approximate width of the widest stat label ("Subscriptions").
+const LABEL_WIDTH = 120;
 
 export default function SummaryCard({ amount, currency, count, yearly }: Props) {
   const colors = useColors();
@@ -26,6 +28,11 @@ export default function SummaryCard({ amount, currency, count, yearly }: Props) 
     Math.min(MAX_AMOUNT_SIZE, Math.floor(available / (text.length * GLYPH_WIDTH))),
   );
 
+  const yearlyText = formatMoney(yearly, currency);
+  // Room left for the value after the label column, inside the tile padding.
+  const valueRoom = available - 24 - LABEL_WIDTH - 12;
+  const valueSize = Math.max(12, Math.min(18, Math.floor(valueRoom / (yearlyText.length * 0.6))));
+
   return (
     <Card variant="primary" style={styles.card}>
       <AppText variant="eyebrow" color={colors.onPrimary}>
@@ -39,16 +46,38 @@ export default function SummaryCard({ amount, currency, count, yearly }: Props) 
       >
         {text}
       </AppText>
-      <View>
-        <AppText color={colors.onPrimary}>
-          Across {count} {count === 1 ? "subscription" : "subscriptions"} · {formatMoney(yearly, currency)}/year
-        </AppText>
+      <View style={styles.stats}>
+        <View style={styles.row}>
+          <AppText variant="eyebrow" color={colors.onPrimary} style={styles.dim}>
+            Subscriptions
+          </AppText>
+          <AppText variant="title" color={colors.onPrimary}>
+            {count}
+          </AppText>
+        </View>
+        <View style={styles.row}>
+          <AppText variant="eyebrow" color={colors.onPrimary} style={styles.dim}>
+            Per year
+          </AppText>
+          <AppText
+            variant="title"
+            color={colors.onPrimary}
+            style={[styles.value, { fontSize: valueSize }]}
+            numberOfLines={1}
+          >
+            {yearlyText}
+          </AppText>
+        </View>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 12, paddingVertical: 32 },
+  card: { gap: 12, paddingVertical: 24 },
   amount: { fontSize: 48, fontWeight: "800" },
+  stats: { backgroundColor: "rgba(255,255,255,0.16)", borderRadius: 16, padding: 12, gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  value: { flexShrink: 1, textAlign: "right" },
+  dim: { opacity: 0.8 },
 });

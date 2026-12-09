@@ -1,7 +1,7 @@
 import { useColors } from "@/feature/theme/theme-store";
 import { radius, spacing } from "@/styles/colors";
 import { Ionicons } from "@expo/vector-icons";
-import { Modal as RNModal, Pressable, StyleSheet, View } from "react-native";
+import { Modal as RNModal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import AppText from "./app-text";
 import Button from "./button";
 
@@ -35,7 +35,10 @@ export default function Modal({
   destructive = false,
 }: Props) {
   const colors = useColors();
+  const { width } = useWindowDimensions();
   const isConfirm = type === "confirm";
+  // Side-by-side buttons get too narrow for longer labels on phones.
+  const stacked = width < 480;
   const accent =
     type === "success" ? SUCCESS_COLOR : type === "error" || destructive ? colors.danger : colors.primary;
   const iconName =
@@ -68,14 +71,14 @@ export default function Modal({
             </AppText>
           )}
           {isConfirm ? (
-            <View style={styles.actions}>
-              <Button title={cancelLabel} onPress={onClose} style={styles.action} />
+            <View style={[styles.actions, stacked && styles.actionsStacked]}>
+              <Button title={cancelLabel} onPress={onClose} style={!stacked && styles.action} />
               <Button
                 title={confirmLabel}
                 variant="solid"
                 color={colors.onPrimary}
                 onPress={onConfirm}
-                style={[styles.action, { backgroundColor: accent }]}
+                style={[!stacked && styles.action, { backgroundColor: accent }]}
               />
             </View>
           ) : (
@@ -121,5 +124,7 @@ const styles = StyleSheet.create({
   center: { textAlign: "center" },
   button: { alignSelf: "stretch", marginTop: spacing.md },
   actions: { flexDirection: "row", alignSelf: "stretch", gap: spacing.sm, marginTop: spacing.md },
+  // Primary action on top, Cancel below.
+  actionsStacked: { flexDirection: "column-reverse" },
   action: { flex: 1 },
 });

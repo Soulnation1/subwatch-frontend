@@ -86,6 +86,7 @@ const styles = StyleSheet.create({
   },
   outline: {
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
   },
@@ -96,10 +97,11 @@ const styles = StyleSheet.create({
   },
   solid: {
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.md,
   },
   pressed: { opacity: 0.7 },
   disabled: { opacity: 0.5 },
-  label: { fontSize: 16 },
+  label: { fontSize: 16, textAlign: "center", flexShrink: 1 },
   plainLabel: { fontSize: 18, fontWeight: "600" },
 });
