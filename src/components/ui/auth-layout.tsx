@@ -1,4 +1,5 @@
 import { spacing } from "@/styles/colors";
+import Logo from "@/components/logo";
 import { useColors } from "@/feature/theme/theme-store";
 import type { ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
@@ -35,9 +36,12 @@ const AuthLayout = ({ subHeader, children, description, footer, loading = false 
           { paddingTop: top + spacing.xl, paddingBottom: bottom + spacing.lg },
         ]}
       >
-        <AppText variant="brand" color={colors.primary} style={styles.brand}>
-          subwatch.
-        </AppText>
+        <View style={styles.brandRow}>
+          <Logo size={36} />
+          <AppText variant="brand" color={colors.primary}>
+            subwatch.
+          </AppText>
+        </View>
         <AppText variant="heading" style={styles.heading}>
           {subHeader}
         </AppText>
@@ -64,7 +68,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: spacing.lg,
   },
-  brand: { marginBottom: spacing.xl },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginBottom: spacing.xl },
   heading: { fontSize: 32, marginBottom: spacing.sm },
   description: { lineHeight: 22 },
   body: { marginTop: spacing.lg, gap: spacing.md },

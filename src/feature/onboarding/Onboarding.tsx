@@ -1,6 +1,6 @@
 import Button from '@/components/ui/button';
 import { colors } from '@/styles/colors';
-import { Image } from 'expo-image';
+import { LogoMark } from '@/components/logo';
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -86,11 +86,9 @@ const OnboardingFlow = () => {
             onPress={handleSkipOnboarding}
           />
         )}
-        <Image
-          source={require('../../../assets/images/logo.svg')}
-          style={styles.logo}
-          contentFit="contain"
-        />
+        <View style={styles.logo}>
+          <LogoMark size={76} color={isPrimary ? WHITE : colors.primary} />
+        </View>
 
         <Text
           style={[

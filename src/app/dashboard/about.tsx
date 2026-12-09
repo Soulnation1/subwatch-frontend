@@ -1,10 +1,10 @@
 import AppText from "@/components/ui/app-text";
 import Card from "@/components/ui/card";
 import HeaderPlusBackButton from "@/components/ui/header-plus-back-button";
+import Logo from "@/components/logo";
 import Screen from "@/components/ui/screen";
 import { useColors } from "@/feature/theme/theme-store";
 import { spacing } from "@/styles/colors";
-import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
@@ -25,7 +25,7 @@ export default function About() {
 
       <View style={styles.hero}>
         <View style={[styles.logo, { backgroundColor: `${colors.primary}1A` }]}>
-          <Ionicons name="notifications-outline" size={40} color={colors.primary} />
+          <Logo size={44} />
         </View>
         <AppText variant="heading">SubWatch</AppText>
         <AppText variant="muted">Version {APP_VERSION}</AppText>

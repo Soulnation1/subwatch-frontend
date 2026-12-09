@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image } from "expo-image";
 import { Link } from "expo-router";
 import { useId, type ReactNode } from "react";
 import {
@@ -14,6 +13,7 @@ import {
 } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 
+import { LogoMark as BrandMark } from "@/components/logo";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { focusRing, L, MAX_WIDTH, useBreakpoint, webTransition } from "./landing-theme";
 
@@ -171,15 +171,9 @@ export function CtaButton({
   );
 }
 
+// The landing page always sits on the dark brand green, so the mark is white.
 export function LogoMark({ size = 34 }: { size?: number }) {
-  return (
-    <Image
-      source={require("../../../assets/images/logo.png")}
-      style={{ width: size, height: size }}
-      contentFit="contain"
-      accessible={false}
-    />
-  );
+  return <BrandMark size={size} color={L.white} />;
 }
 
 const styles = StyleSheet.create({

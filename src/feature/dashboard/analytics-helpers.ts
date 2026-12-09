@@ -35,6 +35,8 @@ const occurrence = (plan: Plan, anchor: Date, k: number) => {
   }
 };
 
+export type MonthCharge = { id: string; name: string; amount: number; currency: string; count: number };
+
 // The backend stores no payment history, so this projects what each active
 // subscription is expected to cost in each of the next `months` calendar months.
 export function projectMonthlySpend(plans: Plan[], months = 12, now = new Date()) {
@@ -42,7 +44,7 @@ export function projectMonthlySpend(plans: Plan[], months = 12, now = new Date()
   const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, 1);
   const buckets = Array.from({ length: months }, (_, i) => {
     const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + i, 1));
-    return { date, amount: 0 };
+    return { date, amount: 0, charges: [] as MonthCharge[] };
   });
 
   for (const plan of plans) {
@@ -56,9 +58,25 @@ export function projectMonthlySpend(plans: Plan[], months = 12, now = new Date()
       const index =
         (due.getUTCFullYear() - now.getUTCFullYear()) * 12 +
         (due.getUTCMonth() - now.getUTCMonth());
-      buckets[index].amount += plan.amount;
+      const bucket = buckets[index];
+      bucket.amount += plan.amount;
+      // Group repeat charges (e.g. daily plans) into one line per plan.
+      const charge = bucket.charges.find((c) => c.id === plan.id);
+      if (charge) {
+        charge.amount += plan.amount;
+        charge.count += 1;
+      } else {
+        bucket.charges.push({
+          id: plan.id,
+          name: plan.name,
+          amount: plan.amount,
+          currency: plan.currency,
+          count: 1,
+        });
+      }
     }
   }
 
+  for (const bucket of buckets) bucket.charges.sort((a, b) => b.amount - a.amount);
   return buckets;
 }

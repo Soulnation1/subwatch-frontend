@@ -23,7 +23,7 @@ export default function Dashboard() {
   const handleSubscriptionDetails = (subscriptionId: string) => {
     router.push({
       pathname: "/dashboard/subscription-details/[id]",
-      params: { id: subscriptionId },
+      params: { id: subscriptionId, from: "/dashboard" },
     });
   };
 

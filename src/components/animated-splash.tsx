@@ -1,6 +1,6 @@
-import { Image } from "expo-image";
+import { LogoMark } from "@/components/logo";
 import { useEffect } from "react";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useColors } from "@/feature/theme/theme-store";
 import Animated, {
   FadeIn,
@@ -42,15 +42,9 @@ export default function AnimatedSplash({ onFinish, onLayout }: Props) {
       ]}
     >
       <Animated.View entering={FadeIn.duration(600)} style={logoStyle}>
-        <Image
-          source={require("../../assets/images/logo.svg")}
-          style={{
-            width: 76,
-            height: 76,
-            marginBottom: 16,
-            marginHorizontal: "auto",
-          }}
-        />
+        <View style={styles.logo}>
+          <LogoMark size={76} color={colors.onPrimary} />
+        </View>
         <Text style={styles.title}>Subwatch</Text>
         <Text style={styles.tagline}>Track every subscription</Text>
       </Animated.View>
@@ -63,6 +57,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  logo: { alignItems: "center", marginBottom: 16 },
   title: {
     color: "#fff",
     fontSize: 40,

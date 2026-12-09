@@ -18,9 +18,25 @@ const symbols: Record<Currency, string> = {
 export const isCurrency = (value: string): value is Currency =>
   (currencies as readonly string[]).includes(value);
 
-export const formatAmount = (value: number, currency: string) => {
-  const symbol = isCurrency(currency) ? symbols[currency] : `${currency} `;
-  return `${symbol}${value.toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
+const symbolFor = (currency: string) => (isCurrency(currency) ? symbols[currency] : `${currency} `);
+
+export const formatAmount = (value: number, currency: string) =>
+  `${symbolFor(currency)}${value.toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
+
+const COMPACT_UNITS = [
+  { size: 1e12, suffix: "T" },
+  { size: 1e9, suffix: "B" },
+  { size: 1e6, suffix: "M" },
+  { size: 1e3, suffix: "K" },
+];
+
+// Short form for tight spaces such as chart axes, e.g. "$37.2B".
+export const formatCompactAmount = (value: number, currency: string) => {
+  const unit = COMPACT_UNITS.find(({ size }) => Math.abs(value) >= size);
+  const short = unit
+    ? `${Number((value / unit.size).toFixed(1))}${unit.suffix}`
+    : value.toLocaleString("en-NG", { maximumFractionDigits: 0 });
+  return `${symbolFor(currency)}${short}`;
 };
 
 type PreferencesState = {
@@ -51,6 +67,14 @@ export const useCurrencyFormatter = () => {
   const preferred = usePreferencesStore((s) => s.currency);
   return useCallback(
     (value: number, currency: string = preferred) => formatAmount(value, currency),
+    [preferred],
+  );
+};
+
+export const useCompactCurrencyFormatter = () => {
+  const preferred = usePreferencesStore((s) => s.currency);
+  return useCallback(
+    (value: number, currency: string = preferred) => formatCompactAmount(value, currency),
     [preferred],
   );
 };

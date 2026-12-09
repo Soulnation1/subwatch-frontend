@@ -17,7 +17,7 @@ import Button from "@/components/ui/button";
 const handleSubscriptionDetails = (subscriptionId: string) => {
   router.replace({
     pathname: "/dashboard/subscription-details/[id]",
-    params: { id: subscriptionId },
+    params: { id: subscriptionId, from: "/dashboard/subscriptions" },
   });
 };
 

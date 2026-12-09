@@ -16,8 +16,8 @@ import { useColors } from "@/feature/theme/theme-store";
 import { ApiError } from "@/lib/api";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { BackHandler, Pressable, StyleSheet, Text, View } from "react-native";
 
 type StatusAction = {
   status: SubscriptionStatus;
@@ -63,7 +63,18 @@ const STATUS_ACTIONS: Record<"pause" | "resume" | "cancel" | "reactivate", Statu
 type ActionKey = keyof typeof STATUS_ACTIONS;
 
 const SubscriptionDetails = () => {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  // Only return to in-app dashboard routes; default to the list.
+  const backTo = from?.startsWith("/dashboard") ? from : "/dashboard/subscriptions";
+  const goBack = () => router.replace(backTo as never);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      router.replace(backTo as never);
+      return true;
+    });
+    return () => sub.remove();
+  }, [backTo]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<ActionKey | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -125,7 +136,7 @@ const SubscriptionDetails = () => {
     deleteSubscription.mutate(undefined, {
       onSuccess: () => {
         toast.success("Subscription removed");
-        router.replace("/dashboard/subscriptions");
+        goBack();
       },
       onError: (e) =>
         toast.error(
@@ -172,7 +183,7 @@ const SubscriptionDetails = () => {
                 style={{ width: "25%" }}
                 title="Back"
                 icon="arrow-back"
-                onPress={() => router.replace("/dashboard/subscriptions")}
+                onPress={goBack}
               />
               <Text style={[styles.subscriptionDetailsTitle, { color: colors.text }]}>
                 Subscription Details
