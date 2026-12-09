@@ -71,6 +71,7 @@ export default function EditProfile() {
   };
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen>
       <Modal
         visible={confirmOpen}
@@ -88,7 +89,7 @@ export default function EditProfile() {
       <HeaderPlusBackButton title="Edit Profile" icon="arrow-back" buttonTitle="Back" buttonOnPress={goBack} />
 
       {isPending ? (
-        <Loader label="Loading your profile" />
+        null
       ) : isError ? (
         <ErrorState message={error.message} onRetry={refetch} />
       ) : (
@@ -164,6 +165,8 @@ export default function EditProfile() {
         </View>
       )}
     </Screen>
+      {isPending && <Loader centered label="Loading your profile" />}
+    </View>
   );
 }
 

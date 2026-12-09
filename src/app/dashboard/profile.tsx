@@ -74,6 +74,7 @@ export default function Profile() {
   };
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen refreshing={isRefetching} onRefresh={refetch}>
       <Modal
         visible={confirmOpen}
@@ -89,7 +90,7 @@ export default function Profile() {
         }}
       />
       {isPending ? (
-        <Loader label="Loading your profile" />
+        null
       ) : isError ? (
         <ErrorState message={error.message} onRetry={refetch} />
       ) : (
@@ -169,6 +170,8 @@ export default function Profile() {
         />
       </Card>
     </Screen>
+      {isPending && <Loader centered label="Loading your profile" />}
+    </View>
   );
 }
 

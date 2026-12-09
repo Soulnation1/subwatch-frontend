@@ -33,6 +33,7 @@ export default function Dashboard() {
   });
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen refreshing={isRefetching} onRefresh={refetch}>
     <View>
        <ScreenHeader
@@ -51,7 +52,7 @@ export default function Dashboard() {
     </View>
 
       {isPending ? (
-        <Loader label="Loading your dashboard" />
+        null
       ) : isError ? (
         <ErrorState message={error.message} onRetry={refetch} />
       ) : (
@@ -111,6 +112,8 @@ export default function Dashboard() {
         onPress={() => router.push("/add-subscription")}
       />
     </Screen>
+      {isPending && <Loader centered label="Loading your dashboard" />}
+    </View>
   );
 }
 

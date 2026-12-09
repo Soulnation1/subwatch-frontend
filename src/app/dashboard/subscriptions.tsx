@@ -34,6 +34,7 @@ export default function Subscriptions() {
   );
 
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false} refreshControl={
       <RefreshControl
         refreshing={isPending}
@@ -56,7 +57,7 @@ export default function Subscriptions() {
         }
       />
       {isPending ? (
-        <Loader label="Loading subscriptions" />
+        null
       ) : isError ? (
         <ErrorState message={error.message} onRetry={refetch} />
       ) : (
@@ -87,6 +88,8 @@ export default function Subscriptions() {
         </>
       )}
     </ScrollView>
+      {isPending && <Loader centered label="Loading subscriptions" />}
+    </View>
   );
 }
 

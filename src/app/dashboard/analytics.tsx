@@ -122,6 +122,7 @@ export default function Analytics() {
           .map(planItem);
 
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -144,7 +145,7 @@ export default function Analytics() {
       />
 
       {isPending ? (
-        <Loader label="Loading analytics" style={styles.state} />
+        null
       ) : isError ? (
         <ErrorState message={error.message} onRetry={refetch} />
       ) : (
@@ -263,6 +264,8 @@ export default function Analytics() {
         </>
       )}
     </ScrollView>
+      {isPending && <Loader centered label="Loading analytics" />}
+    </View>
   );
 }
 

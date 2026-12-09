@@ -150,6 +150,7 @@ const SubscriptionDetails = () => {
   };
 
   return (
+    <View style={{ flex: 1 }}>
     <View style={styles.detailsContainer}>
       <Modal
         visible={confirmOpen}
@@ -234,7 +235,7 @@ const SubscriptionDetails = () => {
             </View>
           )}
       {isPending ? (
-        <Loader label="Loading subscription" />
+        null
       ) : isError ? (
         <ErrorState
           message={notFound ? "Subscription not found" : error.message}
@@ -314,6 +315,8 @@ const SubscriptionDetails = () => {
           </View>
         </>
       )}
+    </View>
+      {isPending && <Loader centered label="Loading subscription" />}
     </View>
   )
 }
