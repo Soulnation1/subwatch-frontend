@@ -8,7 +8,7 @@
     "scheme": "subwatch",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./public/subwatch-mark-white-512.png",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.soulnation.subwatch"
     },
     "android": {
