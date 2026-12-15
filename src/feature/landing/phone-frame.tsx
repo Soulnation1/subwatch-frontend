@@ -10,6 +10,7 @@ export const SCREENSHOTS = {
   dashboard: require("../../../assets/images/landing/dashboard.jpg") as ImageSource,
   subscriptions: require("../../../assets/images/landing/subscriptions.jpg") as ImageSource,
   analytics: require("../../../assets/images/landing/analytics.jpg") as ImageSource,
+  analyticsForecast: require("../../../assets/images/landing/analytics-forecast.jpg") as ImageSource,
   addSubscription: require("../../../assets/images/landing/add-subscription.jpg") as ImageSource,
   settings: require("../../../assets/images/landing/settings.jpg") as ImageSource,
 };

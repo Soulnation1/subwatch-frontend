@@ -19,6 +19,26 @@ const FAQS = [
     a: "Yes. Add as many as you use. Each one shows its price, billing cycle and renewal countdown, and you can pause, cancel, reactivate or mark it as renewed.",
   },
   {
+    q: "What's the difference between pausing and cancelling?",
+    a: "Pausing keeps the time left in the current billing cycle and gives it back when you resume. Cancelling marks the plan as cancelled, and reactivating it later starts a new billing cycle today.",
+  },
+  {
+    q: "What happens when a payment is overdue?",
+    a: "Overdue plans are flagged in red, listed first on the Subscriptions screen and counted on your dashboard. Open one and tap renew once you've paid.",
+  },
+  {
+    q: "Can I edit or delete a subscription?",
+    a: "Yes. Open a subscription and use the menu to edit, pause, cancel or reactivate it, or remove it for good.",
+  },
+  {
+    q: "How do I change my profile photo?",
+    a: "Open your profile and tap the camera badge on your avatar. JPEG, PNG and WebP images up to 5MB are supported, and you can remove the photo any time.",
+  },
+  {
+    q: "How do I get help?",
+    a: "Open Profile, then Help & Support, to read common answers or email our support team.",
+  },
+  {
     q: "Which currencies are supported?",
     a: "Nigerian Naira (NGN), US Dollar (USD), British Pound (GBP), Euro (EUR), Canadian Dollar (CAD) and Ghanaian Cedi (GHS). Totals are converted into your display currency using current exchange rates.",
   },

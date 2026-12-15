@@ -57,7 +57,7 @@ export default function SummaryCard({ amount, currency, count, yearly }: Props) 
         </View>
         <View style={styles.row}>
           <AppText variant="eyebrow" color={colors.onPrimary} style={styles.dim}>
-            Per year
+            Yearly projection
           </AppText>
           <AppText
             variant="title"

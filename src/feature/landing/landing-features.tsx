@@ -8,17 +8,17 @@ const FEATURES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: str
   {
     icon: "albums-outline",
     title: "Subscription management",
-    body: "Keep every recurring plan in one organized list. Pause, cancel, reactivate or mark a plan as renewed in a tap.",
+    body: "Keep every recurring plan in one organized list. Edit, pause, cancel, reactivate or mark a plan as renewed. Pausing freezes the time left until you resume.",
   },
   {
     icon: "wallet-outline",
-    title: "Spending overview",
-    body: "See what your subscriptions cost each month and each year, worked out from every plan's billing cycle.",
+    title: "Interactive analytics",
+    body: "See monthly and yearly costs, and a 12-month forecast of expected spend. Tap any chart to see the plans behind it.",
   },
   {
     icon: "calendar-outline",
     title: "Upcoming payments",
-    body: "Know what renews next and how many days are left. Overdue payments are flagged in red so nothing slips.",
+    body: "Know what renews next and how many days are left. Overdue payments are flagged in red, listed first and counted on your dashboard so nothing slips.",
   },
   {
     icon: "swap-horizontal-outline",
@@ -28,12 +28,12 @@ const FEATURES: { icon: keyof typeof Ionicons.glyphMap; title: string; body: str
   {
     icon: "repeat-outline",
     title: "Billing cycle management",
-    body: "Daily, weekly, monthly, quarterly or yearly. Renewal dates move to the next cycle when you renew.",
+    body: "Daily (every 1 to 6 days), weekly, monthly, quarterly or yearly. Renewal dates move to the next cycle when you renew.",
   },
   {
     icon: "color-palette-outline",
     title: "Account personalization",
-    body: "Update your name and photo, pick a display currency, and choose a theme, custom colors and text size.",
+    body: "Update your name, add, change or remove your photo, pick a display currency, and choose a theme, custom colors and text size.",
   },
 ];
 
