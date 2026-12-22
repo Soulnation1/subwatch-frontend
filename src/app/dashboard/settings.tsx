@@ -56,6 +56,22 @@ export default function Settings() {
     );
   };
 
+  const handleRemindersToggle = () => {
+    const previous = renewalReminders;
+    setRenewalReminders(!previous);
+    updateSettings.mutate(
+      { renewalReminders: !previous },
+      {
+        onError: (e) => {
+          setRenewalReminders(previous);
+          toast.error(
+            e instanceof ApiError ? e.message : "Couldn't update your reminders. Please try again.",
+          );
+        },
+      },
+    );
+  };
+
   return (
     <View>
       <ScreenHeader title="Settings"
@@ -106,7 +122,7 @@ export default function Settings() {
           <Pressable
             accessibilityRole="checkbox"
             accessibilityState={{ checked: renewalReminders }}
-            onPress={() => setRenewalReminders(!renewalReminders)}
+            onPress={handleRemindersToggle}
             style={styles.reminderRow}
           >
             <AppText variant="body">Renewal reminders</AppText>

@@ -1,4 +1,5 @@
 import { queryClient } from "@/lib/query-client";
+import { unregisterFromPushNotifications } from "@/feature/notifications/push";
 import { withMinDuration } from "@/lib/min-duration";
 import { uploadProfilePicture } from "@/feature/profile/profile-api";
 import { useMutation } from "@tanstack/react-query";
@@ -26,6 +27,8 @@ export const consumeReturnPath = () => {
 };
 
 export const logout = () => {
+  // Needs the session token, so it must run before the session is cleared.
+  unregisterFromPushNotifications();
   useSessionStore.getState().clearSession();
   queryClient.clear();
 };

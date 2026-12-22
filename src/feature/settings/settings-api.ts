@@ -3,7 +3,7 @@ import type { Currency } from "@/feature/preferences/preferences-store";
 
 export type ThemeSetting = "LIGHT" | "DARK" | "SYSTEM";
 
-export type Settings = { theme: ThemeSetting; currency: Currency };
+export type Settings = { theme: ThemeSetting; currency: Currency; renewalReminders: boolean };
 
 export const getSettings = () => api<Settings>("/api/settings");
 

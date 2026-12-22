@@ -2,6 +2,7 @@ import React from 'react'
 import { Pressable, Text, View, StyleSheet } from 'react-native'
 import { radius, spacing } from '@/styles/colors'
 import { useColors } from '@/feature/theme/theme-store'
+import NotificationBell from './notification-bell'
 
 export type ScreenHeaderProps = {
   title: string
@@ -34,7 +35,12 @@ const ScreenHeader = ({ title,icon, Button, avatar }: ScreenHeaderProps) => {
     </Text>
   </Pressable>
 )}
-{avatar}
+{avatar && (
+  <View style={styles.actions}>
+    <NotificationBell />
+    {avatar}
+  </View>
+)}
 
    </View>
 
@@ -63,6 +69,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   buttonLabel: { fontSize: 16, fontWeight: "600" },
+  actions: { flexDirection: "row", alignItems: "center", gap: 12 },
   pressed: { opacity: 0.7 },
 });
 

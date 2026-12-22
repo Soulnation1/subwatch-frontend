@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 
 import AnimatedSplash from "@/components/animated-splash";
 import Toast from "@/components/ui/toast";
+import { configureForegroundNotifications } from "@/feature/notifications/push";
 import { useAccountStore } from "@/feature/onboarding/account-store";
 import { useSessionStore } from "@/feature/auth/session-store";
 import { isDarkColor } from "@/feature/theme/color-utils";
@@ -15,6 +16,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { StatusBar } from "expo-status-bar";
 
 SplashScreen.preventAutoHideAsync();
+configureForegroundNotifications();
 
 // The splash only shows in the native app and the installed PWA, not in a normal browser tab.
 const skipSplash =
