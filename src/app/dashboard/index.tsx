@@ -58,7 +58,7 @@ export default function Dashboard() {
       ) : (
         <>
           <SummaryCard
-            amount={data.monthlySpend}
+            amount={data.totalActiveSpend}
             currency={data.user.currency}
             count={data.activeSubscriptions}
             yearly={data.monthlySpend * 12}

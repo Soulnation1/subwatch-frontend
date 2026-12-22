@@ -36,7 +36,7 @@ export default function SummaryCard({ amount, currency, count, yearly }: Props) 
   return (
     <Card variant="primary" style={styles.card}>
       <AppText variant="eyebrow" color={colors.onPrimary}>
-        Monthly spending
+        Total active spending
       </AppText>
       <AppText
         style={[styles.amount, { fontSize }]}

@@ -21,6 +21,7 @@ export type DashboardData = {
     nextBillingDate: string;
   }[];
   monthlySpend: number;
+  totalActiveSpend: number;
   nextPayment: { date: string; daysRemaining: number } | null;
   upcomingPayments: {
     id: string;
